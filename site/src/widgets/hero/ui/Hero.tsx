@@ -16,6 +16,7 @@ export function Hero({ profile }: { profile: Profile }) {
       <Container size="lg">
         <div className={classes.columns}>
           <div>
+            <p className={classes.name}>{profile.name}</p>
             <p className={classes.who}>{hero.role}</p>
             <h1 className={classes.title}>{hero.title.map((line) => <span key={line}>{line}</span>)}</h1>
             <ul className={classes.layers} aria-label="What I work on">
