@@ -8,6 +8,28 @@ export interface Links {
   phone: string;
 }
 
+export type LayerId = "ai" | "interface" | "api" | "data" | "cloud";
+
+export interface HeroLayer {
+  id: LayerId;
+  name: string;
+  detail: string;
+}
+
+export interface AiStep {
+  when: string;
+  title: string;
+  detail: string;
+  next?: boolean;
+}
+
+export interface HeroContent {
+  role: string;
+  title: string[];
+  layers: HeroLayer[];
+  aiJourney: AiStep[];
+}
+
 export type ProgressState = "done" | "in progress";
 
 export interface Project {
@@ -49,6 +71,7 @@ export interface Profile {
   location: string;
   phrases: string[];
   about: string[];
+  hero: HeroContent;
   links: Links;
   cv: string;
   skills: [group: string, items: string[]][];

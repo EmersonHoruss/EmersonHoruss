@@ -2,18 +2,18 @@
    status colors and the language series (a CVD-validated categorical order, stepped per scheme). */
 
 :root[data-mantine-color-scheme="dark"] {
-  --app-bg: #0d1117;
-  --app-surface: #161b22;
-  --app-tile: #0d1117;
-  --app-border: #30363d;
-  --app-muted: #8b949e;
-  --app-accent: #22d3ee;
-  --app-accent-soft: #1b6f86;
-  --app-accent2: #a78bfa;
+  --app-bg: #0f1230;
+  --app-surface: #1b2049;
+  --app-tile: #0f1230;
+  --app-border: #343a6e;
+  --app-muted: #a9b0d6;
+  --app-accent: #a79dff;
+  --app-accent-soft: #4b4699;
+  --app-accent2: #ff8fa3;
   --app-good: #3fb950;
   --app-warn: #d29922;
-  --app-glow: rgba(34, 211, 238, 0.14);
-  --app-nav: rgba(13, 17, 23, 0.72);
+  --app-glow: transparent;
+  --app-nav: rgba(20, 24, 58, 0.86);
   --series-other: #6e7681;
   --series-0: #338ced; --series-1: #e76624; --series-2: #00a888; --series-3: #d28e05;
   --series-4: #e24d8b; --series-5: #0aac23; --series-6: #9887ef; --series-7: #eb6263;
@@ -21,17 +21,17 @@
 
 :root[data-mantine-color-scheme="light"] {
   --app-bg: #ffffff;
-  --app-surface: #f6f8fa;
+  --app-surface: #f3f5fc;
   --app-tile: #ffffff;
-  --app-border: #d0d7de;
-  --app-muted: #59636e;
-  --app-accent: #0e7490;
-  --app-accent-soft: #8fd3e3;
-  --app-accent2: #6d28d9;
+  --app-border: #cfd6ea;
+  --app-muted: #50567d;
+  --app-accent: #4f3fe0;
+  --app-accent-soft: #c9c4ff;
+  --app-accent2: #c2264a;
   --app-good: #1a7f37;
   --app-warn: #9a6700;
-  --app-glow: rgba(14, 116, 144, 0.1);
-  --app-nav: rgba(255, 255, 255, 0.78);
+  --app-glow: transparent;
+  --app-nav: rgba(223, 229, 245, 0.88);
   --series-other: #8c959f;
   --series-0: #257de0; --series-1: #f47230; --series-2: #00b894; --series-3: #f2a600;
   --series-4: #ee7fac; --series-5: #008a17; --series-6: #6a4ce2; --series-7: #ec4647;

@@ -1,0 +1,103 @@
+.scene {
+  display: grid;
+  place-items: center;
+  height: 450px;
+  perspective: 1500px;
+
+  @media (max-width: $mantine-breakpoint-md) {
+    height: 390px;
+  }
+}
+
+.stack {
+  --gap: 62px;
+  --size: 260px;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  transform: rotateX(58deg) rotateZ(-43deg);
+  transform-style: preserve-3d;
+
+  @media (max-width: $mantine-breakpoint-md) {
+    --gap: 54px;
+    --size: 205px;
+  }
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  padding: 8%;
+  border-radius: 22px;
+  background: var(--plate);
+  box-shadow: -10px 10px 0 color-mix(in srgb, var(--plate), #000 28%);
+  transform: translateZ(calc(var(--level) * var(--gap)));
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
+
+  &[data-active] {
+    transform: translateZ(calc(var(--level) * var(--gap) + 26px)) translate(28px, -28px);
+  }
+
+  & s {
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.82);
+  }
+
+  &[data-layer="ai"] {
+    --plate: var(--layer-ai);
+    display: block;
+    padding: 0;
+  }
+
+  &[data-layer="interface"] {
+    --plate: var(--layer-interface);
+
+    & s:first-child { grid-column: 1 / -1; }
+    & s:nth-child(2) { grid-column: span 2; grid-row: span 2; }
+  }
+
+  &[data-layer="api"] {
+    --plate: var(--layer-api);
+    grid-template-columns: 1fr;
+
+    & s:nth-child(even) { width: 65%; }
+  }
+
+  &[data-layer="data"] {
+    --plate: var(--layer-data);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2%;
+
+    & s { border-radius: 2px; }
+  }
+
+  &[data-layer="cloud"] {
+    --plate: var(--layer-cloud);
+
+    & s { border-radius: 50%; }
+  }
+}
+
+.network {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  & circle {
+    fill: #14183a;
+  }
+
+  & line {
+    stroke: #14183a;
+    stroke-width: 4;
+    stroke-dasharray: 10 8;
+    animation: flow 1.6s linear infinite;
+  }
+}
+
+@keyframes flow {
+  to { stroke-dashoffset: -36; }
+}

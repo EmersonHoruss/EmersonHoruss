@@ -128,3 +128,14 @@ test("contact links are icons that reveal their value on hover", async ({ page }
   }
   await expect(social.getByRole("link", { name: /^Phone/ })).toHaveAttribute("href", "tel:+51913564453");
 });
+
+test("hero presents AI as the leading layer and shows the AI path", async ({ page }) => {
+  const hero = page.locator("#top");
+  await expect(hero.getByRole("heading", { level: 1 })).toContainText("AI included.");
+  await expect(hero.getByRole("button", { name: /^AI/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(hero.getByText("Building an AI agent")).toBeVisible();
+
+  await hero.getByRole("button", { name: /^Data/ }).click();
+  await expect(hero.locator("[data-layer='data'][data-active]")).toHaveCount(1);
+  await expect(hero.locator("[data-layer='ai'][data-active]")).toHaveCount(0);
+});

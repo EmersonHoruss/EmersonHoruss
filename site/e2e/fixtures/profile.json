@@ -13,6 +13,63 @@
     "I enjoy designing, building, and delivering software solutions, from backend architecture and APIs to intuitive and scalable user interfaces. Beyond my professional experience, I actively work on personal projects where I explore new technologies, experiment with ideas, and challenge myself to build meaningful software.",
     "Recently, I've been integrating Artificial Intelligence into my development workflow, leveraging tools like Claude Code to improve productivity, automate development tasks, and explore new ways of building software."
   ],
+  "hero": {
+    "role": "Full Stack Developer focused on AI",
+    "title": [
+      "I build every layer.",
+      "AI included."
+    ],
+    "layers": [
+      {
+        "id": "ai",
+        "name": "AI",
+        "detail": "Claude, OpenAI API, computer vision"
+      },
+      {
+        "id": "interface",
+        "name": "Interface",
+        "detail": "React, Angular, Vue"
+      },
+      {
+        "id": "api",
+        "name": "API",
+        "detail": "NestJS, Node.js, C#"
+      },
+      {
+        "id": "data",
+        "name": "Data",
+        "detail": "MySQL, SQL Server, MongoDB"
+      },
+      {
+        "id": "cloud",
+        "name": "Cloud",
+        "detail": "AWS, Azure, Docker"
+      }
+    ],
+    "aiJourney": [
+      {
+        "when": "Since late 2025",
+        "title": "Hands-on with AI",
+        "detail": "Prompting and testing it on my own code"
+      },
+      {
+        "when": "Since late 2025",
+        "title": "Claude Opus at work",
+        "detail": "Consulting models on real company tasks"
+      },
+      {
+        "when": "Since September 2026",
+        "title": "Claude in my workflow",
+        "detail": "Part of how I build software every day"
+      },
+      {
+        "when": "Next",
+        "title": "Building an AI agent",
+        "detail": "My next challenge, from design to launch",
+        "next": true
+      }
+    ]
+  },
   "links": {
     "github": "https://github.com/EmersonHoruss",
     "linkedin": "https://www.linkedin.com/in/david-emerson-perales-villanueva-7267231b5/",

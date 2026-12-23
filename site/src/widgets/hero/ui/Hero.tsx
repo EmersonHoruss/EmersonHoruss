@@ -1,35 +1,54 @@
-import { Button, Container, Group, Text, Title } from "@mantine/core";
+import { Button, Container } from "@mantine/core";
+import { IconMail } from "@tabler/icons-react";
+import { useState } from "react";
 import { SocialLinks, type Profile } from "@/entities/profile";
 import { DownloadCvButton } from "@/features/download-cv";
-import { GradientText } from "@/shared/ui";
-import { useTypewriter } from "../lib/useTypewriter";
+import { AiJourney } from "./AiJourney";
+import { LayerStack } from "./LayerStack";
 import classes from "./Hero.module.css";
 
 export function Hero({ profile }: { profile: Profile }) {
-  const typed = useTypewriter(profile.phrases);
+  const { hero, links, cv } = profile;
+  const [active, setActive] = useState(hero.layers[0].id);
 
   return (
-    <Container size="lg" component="section" id="top" className={classes.hero}>
-      <Text className={classes.hi}>
-        <span className={classes.wave} aria-hidden="true">👋</span> Hi, I'm
-      </Text>
-      <Title order={1} className={classes.name}>
-        <GradientText component="span">{profile.name}</GradientText>
-      </Title>
-      <Text ff="monospace" className={classes.typed} aria-label={profile.phrases.join(", ")}>
-        <span className={classes.prompt}>&gt;_</span> <span aria-hidden="true">{typed}</span>
-        <span className={classes.caret} aria-hidden="true" />
-      </Text>
-      <Text c="var(--app-muted)" mb={28}>
-        📍 {profile.location} · 4+ years building web software
-      </Text>
-      <Group gap={12} mb={24}>
-        <DownloadCvButton cv={profile.cv} size="md" />
-        <Button component="a" href="#projects" size="md" variant="default">
-          View projects
-        </Button>
-      </Group>
-      <SocialLinks links={profile.links} />
-    </Container>
+    <section id="top" className={classes.hero}>
+      <Container size="lg">
+        <div className={classes.columns}>
+          <div>
+            <p className={classes.who}>{profile.name}, {hero.role}</p>
+            <h1 className={classes.title}>{hero.title.map((line) => <span key={line}>{line}</span>)}</h1>
+            <ul className={classes.layers} aria-label="What I work on">
+              {hero.layers.map((layer) => (
+                <li key={layer.id}>
+                  <button
+                    type="button"
+                    className={classes.layer}
+                    data-layer={layer.id}
+                    aria-pressed={layer.id === active}
+                    onMouseEnter={() => setActive(layer.id)}
+                    onFocus={() => setActive(layer.id)}
+                    onClick={() => setActive(layer.id)}
+                  >
+                    <i aria-hidden="true" />
+                    <b>{layer.name}</b>
+                    <span>{layer.detail}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className={classes.actions}>
+              <Button component="a" href={`mailto:${links.email}`} size="md" leftSection={<IconMail size={18} />}>
+                Email me
+              </Button>
+              <DownloadCvButton cv={cv} size="md" variant="default" />
+              <SocialLinks links={links} />
+            </div>
+          </div>
+          <LayerStack layers={hero.layers} active={active} />
+        </div>
+        <AiJourney steps={hero.aiJourney} />
+      </Container>
+    </section>
   );
 }

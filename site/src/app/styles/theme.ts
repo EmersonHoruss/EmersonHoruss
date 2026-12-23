@@ -1,9 +1,8 @@
 import { createTheme, type MantineColorsTuple } from "@mantine/core";
 
-// Same look as the README cards: system UI font, GitHub-native surfaces and a cyan/violet accent pair.
-const cyan: MantineColorsTuple = [
-  "#ecfeff", "#cffafe", "#a5f3fc", "#67e8f9", "#22d3ee",
-  "#06b6d4", "#0891b2", "#0e7490", "#155e75", "#164e63",
+const indigo: MantineColorsTuple = [
+  "#f0efff", "#dfdcff", "#c9c4ff", "#b7b0ff", "#a79dff",
+  "#8a7dff", "#6a5cff", "#4f3fe0", "#3f31b8", "#2f258c",
 ];
 
 const violet: MantineColorsTuple = [
@@ -11,17 +10,17 @@ const violet: MantineColorsTuple = [
   "#8b5cf6", "#7c3aed", "#6d28d9", "#5b21b6", "#4c1d95",
 ];
 
-// Mantine's dark scale mapped to GitHub's dark surfaces: [7] page, [6] cards, [4] borders, [0] text.
 const dark: MantineColorsTuple = [
-  "#e6edf3", "#c9d1d9", "#8b949e", "#6e7681", "#30363d",
-  "#21262d", "#161b22", "#0d1117", "#010409", "#010409",
+  "#eceefb", "#d2d6f0", "#a9b0d6", "#7c84b3", "#343a6e",
+  "#262b58", "#1b2049", "#0f1230", "#090b20", "#090b20",
 ];
 
 export const theme = createTheme({
-  primaryColor: "cyan",
+  primaryColor: "indigo",
+  autoContrast: true,
   primaryShade: { light: 7, dark: 4 },
-  colors: { cyan, violet, dark },
-  fontFamily: `-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif`,
+  colors: { indigo, violet, dark },
+  fontFamily: `"Bricolage Grotesque Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif`,
   fontFamilyMonospace: `"JetBrains Mono", "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace`,
   headings: { fontWeight: "800" },
   defaultRadius: "md",

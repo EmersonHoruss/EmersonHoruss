@@ -12,7 +12,7 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderHello, renderIncoming, renderProjects, BLANK } from "./static-assets.mjs";
 import {
-  NAME, FULL_NAME, LOCATION, PHRASES, ABOUT, LINKS, SKILLS, INTERESTS, CV_FILE, SITE_URL,
+  NAME, FULL_NAME, LOCATION, PHRASES, ABOUT, HERO, LINKS, SKILLS, INTERESTS, CV_FILE, SITE_URL,
   PROJECTS, EXPERIENCE, EDUCATION, CERTIFICATIONS,
 } from "./profile-data.mjs";
 import { THEMES, FONT, esc, fmt } from "./theme.mjs";
@@ -417,7 +417,7 @@ async function writeSiteProfile() {
   await writeFile(join(assets, "projects", "incoming.svg"), renderIncoming());
   await copyFile(join(ROOT, CV_FILE), join(assets, basename(CV_FILE)));
   const profile = {
-    name: NAME, fullName: FULL_NAME, location: LOCATION, phrases: PHRASES, about: ABOUT, links: LINKS,
+    name: NAME, fullName: FULL_NAME, location: LOCATION, phrases: PHRASES, about: ABOUT, hero: HERO, links: LINKS,
     cv: `assets/${basename(CV_FILE)}`, skills: SKILLS, interests: INTERESTS,
     projects: PROJECTS.map((p) => ({ ...p, photo: `assets/projects/${p.photo === "incoming" ? "incoming.svg" : p.photo}` })),
     experience: EXPERIENCE, education: EDUCATION, certifications: CERTIFICATIONS,
