@@ -17,7 +17,7 @@ export const ABOUT = [
 ];
 
 export const HERO = {
-  role: "Full Stack Developer focused on AI",
+  role: "Full Stack Developer | Software Engineer | AI-powered Development",
   title: [
     "I build every layer.",
     "AI included."
