@@ -21,7 +21,7 @@
 
 :root[data-mantine-color-scheme="light"] {
   --app-bg: #ffffff;
-  --app-surface: #f3f5fc;
+  --app-surface: #ffffff;
   --app-tile: #ffffff;
   --app-border: #cfd6ea;
   --app-muted: #50567d;
@@ -31,7 +31,7 @@
   --app-good: #1a7f37;
   --app-warn: #9a6700;
   --app-glow: transparent;
-  --app-nav: rgba(223, 229, 245, 0.88);
+  --app-nav: rgba(255, 255, 255, 0.88);
   --series-other: #8c959f;
   --series-0: #257de0; --series-1: #f47230; --series-2: #00b894; --series-3: #f2a600;
   --series-4: #ee7fac; --series-5: #008a17; --series-6: #6a4ce2; --series-7: #ec4647;

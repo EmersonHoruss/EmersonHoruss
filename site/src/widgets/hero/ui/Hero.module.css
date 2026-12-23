@@ -2,14 +2,14 @@
   --hero-ink: light-dark(#14183a, #ffffff);
   --hero-muted: light-dark(#474d75, #b4bbe3);
   --hero-line: light-dark(rgba(20, 24, 58, 0.2), rgba(255, 255, 255, 0.2));
-  --hero-active: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.1));
+  --hero-active: light-dark(#f0efff, rgba(255, 255, 255, 0.1));
   --layer-ai: #c6f135;
   --layer-interface: #ff5c7a;
   --layer-api: #6a5cff;
   --layer-data: #00a896;
   --layer-cloud: #ffb020;
   padding-block: 32px 40px;
-  background: light-dark(#dfe5f5, #14183a);
+  background: light-dark(#ffffff, #14183a);
   color: var(--hero-ink);
   overflow: hidden;
 }
