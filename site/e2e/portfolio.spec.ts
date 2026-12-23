@@ -112,8 +112,19 @@ test("technologies are shown as named icons, never as plain text", async ({ page
   await expect(page.locator("#about, #projects, #experience").locator("li[data-text]")).toHaveCount(0);
 });
 
-test("contact links include the phone number", async ({ page }) => {
+test("contact links are icons that reveal their value on hover", async ({ page }) => {
   const social = page.locator("#top").getByRole("navigation", { name: "Social links" });
-  for (const name of ["GitHub", "LinkedIn", "YouTube", "Gmail"]) await expect(social.getByRole("link", { name })).toBeVisible();
-  await expect(social.getByRole("link", { name: "+51 913 564 453" })).toHaveAttribute("href", "tel:+51913564453");
+  await expect(social).toHaveText("");
+  const values = [
+    "GitHub: github.com/EmersonHoruss",
+    "LinkedIn: linkedin.com/in/david-emerson-perales-villanueva-7267231b5",
+    "YouTube: youtube.com/@emerson-Labs",
+    "Gmail: peralesvillanuevaemerson@gmail.com",
+    "Phone: +51 913 564 453",
+  ];
+  for (const value of values) {
+    await social.getByRole("link", { name: value }).hover();
+    await expect(page.getByRole("tooltip", { name: value })).toBeVisible();
+  }
+  await expect(social.getByRole("link", { name: /^Phone/ })).toHaveAttribute("href", "tel:+51913564453");
 });
