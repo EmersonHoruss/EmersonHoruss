@@ -1,11 +1,3 @@
-<!--
-  Emerson Perales | GitHub Profile README
-  Replace:
-  EmersonHoruss
-  HrXlCTno6TA
-  YOUR_EMAIL
--->
-
 <div align="center">
 
 # Hi, I'm Emerson Perales 👋
