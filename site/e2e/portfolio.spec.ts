@@ -106,3 +106,14 @@ test("download CV links to the full stack PDF", async ({ page }) => {
   await expect(cv).toHaveAttribute("href", /\.pdf$/);
   await expect(cv).toHaveAttribute("download", /.*/);
 });
+
+test("technologies are shown as named icons, never as plain text", async ({ page }) => {
+  await expect(page.getByRole("list", { name: "Frontend" }).getByRole("img", { name: "React", exact: true })).toBeVisible();
+  await expect(page.locator("#about, #projects, #experience").locator("li[data-text]")).toHaveCount(0);
+});
+
+test("contact links include the phone number", async ({ page }) => {
+  const social = page.locator("#top").getByRole("navigation", { name: "Social links" });
+  for (const name of ["GitHub", "LinkedIn", "YouTube", "Gmail"]) await expect(social.getByRole("link", { name })).toBeVisible();
+  await expect(social.getByRole("link", { name: "+51 913 564 453" })).toHaveAttribute("href", "tel:+51913564453");
+});

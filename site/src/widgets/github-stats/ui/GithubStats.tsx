@@ -36,7 +36,7 @@ export function GithubStats() {
       : undefined;
 
   return (
-    <Section id="stats" kicker="03 · github" title="GitHub stats" subtitle={subtitle}>
+    <Section id="stats" title="GitHub stats" subtitle={subtitle}>
       <LiveActivityPanel />
       {state.status === "loading" && <Skeleton h={320} radius="lg" />}
       {state.status === "success" && state.data && <Snapshot stats={state.data} />}

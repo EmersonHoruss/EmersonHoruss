@@ -4,7 +4,7 @@ import { Reveal, Section, TagList } from "@/shared/ui";
 
 export function Education({ schools, certifications }: { schools: School[]; certifications: string[] }) {
   return (
-    <Section id="education" kicker="05 · education" title="Education">
+    <Section id="education" title="Education">
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={20}>
         {schools.map((s) => (
           <Reveal key={s.title}>

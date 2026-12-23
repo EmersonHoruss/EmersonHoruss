@@ -1,7 +1,7 @@
 import { Anchor, AspectRatio, Badge, Card, Group, Image, Stack, Text, Tooltip } from "@mantine/core";
 import type { Project } from "@/entities/profile";
 import { assetUrl } from "@/shared/config";
-import { GradientText, TagList } from "@/shared/ui";
+import { GradientText, TechList } from "@/shared/ui";
 import classes from "./ProjectsShowcase.module.css";
 
 const isIncoming = (p: Project) => p.status === "INCOMING";
@@ -70,7 +70,7 @@ export function ProjectCard({ project }: { project: Project }) {
           </Text>
         </Tooltip>
         {project.progress && <ProgressPills progress={project.progress} />}
-        <TagList items={project.chips} size="md" label={`${project.name} stack`} />
+        <TechList items={project.chips} size="sm" label={`${project.name} stack`} />
         <ProjectLinks project={project} />
       </Stack>
     </Card>

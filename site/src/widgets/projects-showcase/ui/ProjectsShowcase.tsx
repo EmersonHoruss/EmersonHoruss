@@ -11,7 +11,7 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
   const isPhone = useMediaQuery("(max-width: 48em)");
 
   return (
-    <Section id="projects" kicker="02 · projects" title="Featured projects">
+    <Section id="projects" title="Featured projects">
       {isPhone ? (
         <Carousel
           slideSize="86%"

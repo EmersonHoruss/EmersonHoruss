@@ -1,12 +1,12 @@
 import { Card, List, Text, Timeline } from "@mantine/core";
 import type { Job } from "@/entities/profile";
-import { Reveal, Section, TagList } from "@/shared/ui";
+import { Reveal, Section, TechList } from "@/shared/ui";
 import classes from "./ExperienceTimeline.module.css";
 
 export function ExperienceTimeline({ jobs }: { jobs: Job[] }) {
   const active = jobs.findIndex((j) => j.current);
   return (
-    <Section id="experience" kicker="04 · career" title="Professional experience">
+    <Section id="experience" title="Professional experience">
       <Timeline active={active} bulletSize={16} lineWidth={2} classNames={{ itemBullet: classes.bullet }}>
         {jobs.map((job) => (
           <Timeline.Item key={`${job.company}-${job.dates}`} data-current={job.current || undefined} className={classes.item}>
@@ -25,7 +25,7 @@ export function ExperienceTimeline({ jobs }: { jobs: Job[] }) {
                     {job.highlights.map((h) => <List.Item key={h}>{h}</List.Item>)}
                   </List>
                 )}
-                <TagList items={job.tech} size="md" label={`${job.company} stack`} />
+                <TechList items={job.tech} size="sm" label={`${job.company} stack`} />
               </Card>
             </Reveal>
           </Timeline.Item>

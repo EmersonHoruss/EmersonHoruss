@@ -5,6 +5,7 @@ export interface Links {
   linkedin: string;
   youtube: string;
   email: string;
+  phone: string;
 }
 
 export type ProgressState = "done" | "in progress";

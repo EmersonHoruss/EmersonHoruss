@@ -1,6 +1,6 @@
 import { SimpleGrid, Stack, Text } from "@mantine/core";
 import type { Profile } from "@/entities/profile";
-import { Reveal, Section, TagList } from "@/shared/ui";
+import { Reveal, Section, TechList } from "@/shared/ui";
 
 // Phrases emphasised inside the bio paragraphs.
 const HIGHLIGHTS = ["Computer Science and Informatics Engineer", "4 years of experience", "Full Stack Developer", "Artificial Intelligence", "Claude Code"];
@@ -18,7 +18,7 @@ function Emphasized({ text }: { text: string }) {
 
 export function About({ profile }: { profile: Profile }) {
   return (
-    <Section id="about" kicker="01 · about" title="About me">
+    <Section id="about" title="About me">
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing={40}>
         <Reveal>
           <Stack gap={16}>
@@ -36,7 +36,7 @@ export function About({ profile }: { profile: Profile }) {
                 <Text fz={13} fw={700} tt="uppercase" lts="0.08em" c="var(--app-muted)" mb={10}>
                   {group}
                 </Text>
-                <TagList items={items} label={group} />
+                <TechList items={items} label={group} />
               </div>
             ))}
           </Stack>

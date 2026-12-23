@@ -21,6 +21,7 @@ export const LINKS = {
   linkedin: "https://www.linkedin.com/in/david-emerson-perales-villanueva-7267231b5/",
   youtube: "https://www.youtube.com/@emerson-Labs",
   email: "peralesvillanuevaemerson@gmail.com",
+  phone: "+51 913 564 453",
 };
 
 export const SKILLS = [

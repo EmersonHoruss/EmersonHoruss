@@ -1,0 +1,72 @@
+import type { IconType } from "react-icons";
+import { DiMsqlServer } from "react-icons/di";
+import { FaAws, FaJava } from "react-icons/fa6";
+import {
+  SiAngular, SiCapacitor, SiClaude, SiDocker, SiDotnet, SiFirebase, SiGit, SiGithubactions, SiGraphql, SiJsonwebtokens,
+  SiLinux, SiMongodb, SiMui, SiMysql, SiNestjs, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPrisma, SiPwa, SiPython, SiRailway,
+  SiReact, SiSocketdotio, SiSpringboot, SiTailwindcss, SiTurborepo, SiTypescript, SiVuedotjs,
+} from "react-icons/si";
+import {
+  TbApi, TbBinaryTree, TbBrain, TbBrandCSharp, TbBrandOpenai, TbCode, TbEye, TbPlugConnected, TbRobot, TbSettingsAutomation,
+  TbSitemap, TbTimelineEvent,
+} from "react-icons/tb";
+import { VscAzure } from "react-icons/vsc";
+
+export interface TechIcon {
+  icon: IconType;
+  color?: string;
+}
+
+const ACCENT = "var(--app-accent)";
+
+const TECH_ICONS: Record<string, TechIcon> = {
+  "react": { icon: SiReact, color: "light-dark(#087ea4, #61dafb)" },
+  "react 19": { icon: SiReact, color: "light-dark(#087ea4, #61dafb)" },
+  "angular": { icon: SiAngular, color: "#dd0031" },
+  "vue": { icon: SiVuedotjs, color: "#3aa876" },
+  "next.js": { icon: SiNextdotjs },
+  "typescript": { icon: SiTypescript, color: "#3178c6" },
+  "tailwind": { icon: SiTailwindcss, color: "#06a4c4" },
+  "mui": { icon: SiMui, color: "#007fff" },
+  "pwa": { icon: SiPwa, color: "light-dark(#5a0fc8, #a78bfa)" },
+  "capacitor": { icon: SiCapacitor, color: "#119eff" },
+  "nestjs": { icon: SiNestjs, color: "#e0234e" },
+  "node.js": { icon: SiNodedotjs, color: "#4f9a41" },
+  "c#": { icon: TbBrandCSharp, color: "light-dark(#68217a, #b57edc)" },
+  ".net": { icon: SiDotnet, color: "light-dark(#512bd4, #9d86f0)" },
+  "java": { icon: FaJava, color: "#e76f00" },
+  "spring boot": { icon: SiSpringboot, color: "#5fa134" },
+  "rest": { icon: TbApi, color: ACCENT },
+  "graphql": { icon: SiGraphql, color: "#e10098" },
+  "websocket": { icon: TbPlugConnected, color: ACCENT },
+  "websockets": { icon: TbPlugConnected, color: ACCENT },
+  "socket.io": { icon: SiSocketdotio },
+  "mysql": { icon: SiMysql, color: "light-dark(#00618a, #4fa3c7)" },
+  "postgresql": { icon: SiPostgresql, color: "light-dark(#336791, #6ba3d6)" },
+  "sql server": { icon: DiMsqlServer, color: "light-dark(#b3201c, #ef5a55)" },
+  "mongodb": { icon: SiMongodb, color: "#47a248" },
+  "prisma": { icon: SiPrisma, color: "light-dark(#2d3748, #c3cbe0)" },
+  "aws": { icon: FaAws, color: "light-dark(#c96f00, #ff9900)" },
+  "azure": { icon: VscAzure, color: "#0a84d8" },
+  "firebase": { icon: SiFirebase, color: "light-dark(#dd2c00, #ffca28)" },
+  "docker": { icon: SiDocker, color: "#2496ed" },
+  "openai api": { icon: TbBrandOpenai },
+  "computer vision": { icon: TbEye, color: ACCENT },
+  "python": { icon: SiPython, color: "light-dark(#3776ab, #5c9fd6)" },
+  "claude code": { icon: SiClaude, color: "#d97757" },
+  "github actions": { icon: SiGithubactions, color: "#2088ff" },
+  "git": { icon: SiGit, color: "#f05032" },
+  "linux": { icon: SiLinux },
+  "antlr4": { icon: TbBinaryTree, color: ACCENT },
+  "monaco editor": { icon: TbCode, color: ACCENT },
+  "turborepo": { icon: SiTurborepo, color: "#ef4444" },
+  "jwt": { icon: SiJsonwebtokens },
+  "railway": { icon: SiRailway },
+  "ai agents": { icon: TbRobot, color: ACCENT },
+  "llms": { icon: TbBrain, color: ACCENT },
+  "automation": { icon: TbSettingsAutomation, color: ACCENT },
+  "event sourcing": { icon: TbTimelineEvent, color: ACCENT },
+  "event modeling": { icon: TbSitemap, color: ACCENT },
+};
+
+export const techIcon = (name: string): TechIcon | undefined => TECH_ICONS[name.toLowerCase()];
