@@ -26,29 +26,35 @@ export const HERO = {
     {
       id: "ai",
       name: "AI",
+      purpose: "Thinks and automates",
       detail: "Claude, OpenAI API, computer vision"
     },
     {
       id: "interface",
       name: "Interface",
+      purpose: "What people see",
       detail: "React, Angular, Vue"
     },
     {
       id: "api",
       name: "API",
+      purpose: "The rules behind it",
       detail: "NestJS, Node.js, C#"
     },
     {
       id: "data",
       name: "Data",
+      purpose: "What must not be lost",
       detail: "MySQL, SQL Server, MongoDB"
     },
     {
       id: "cloud",
       name: "Cloud",
+      purpose: "Where it all runs",
       detail: "AWS, Azure, Docker"
     }
   ],
+  stackCaption: "Cloud runs AI, AI improves cloud",
   aiJourney: [
     {
       when: "Since late 2025",

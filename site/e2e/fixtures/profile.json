@@ -23,27 +23,32 @@
       {
         "id": "ai",
         "name": "AI",
-        "detail": "Claude, OpenAI API, computer vision"
+        "detail": "Claude, OpenAI API, computer vision",
+        "purpose": "Thinks and automates"
       },
       {
         "id": "interface",
         "name": "Interface",
-        "detail": "React, Angular, Vue"
+        "detail": "React, Angular, Vue",
+        "purpose": "What people see"
       },
       {
         "id": "api",
         "name": "API",
-        "detail": "NestJS, Node.js, C#"
+        "detail": "NestJS, Node.js, C#",
+        "purpose": "The rules behind it"
       },
       {
         "id": "data",
         "name": "Data",
-        "detail": "MySQL, SQL Server, MongoDB"
+        "detail": "MySQL, SQL Server, MongoDB",
+        "purpose": "What must not be lost"
       },
       {
         "id": "cloud",
         "name": "Cloud",
-        "detail": "AWS, Azure, Docker"
+        "detail": "AWS, Azure, Docker",
+        "purpose": "Where it all runs"
       }
     ],
     "aiJourney": [
@@ -68,7 +73,8 @@
         "detail": "My next challenge, from design to launch",
         "next": true
       }
-    ]
+    ],
+    "stackCaption": "Cloud runs AI, AI improves cloud"
   },
   "links": {
     "github": "https://github.com/EmersonHoruss",

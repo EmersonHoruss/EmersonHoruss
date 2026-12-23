@@ -1,7 +1,7 @@
 import { Button, Container } from "@mantine/core";
 import { IconMail } from "@tabler/icons-react";
 import { useState } from "react";
-import { SocialLinks, type Profile } from "@/entities/profile";
+import { SocialLinks, type LayerId, type Profile } from "@/entities/profile";
 import { DownloadCvButton } from "@/features/download-cv";
 import { AiJourney } from "./AiJourney";
 import { LayerStack } from "./LayerStack";
@@ -9,7 +9,13 @@ import classes from "./Hero.module.css";
 
 export function Hero({ profile }: { profile: Profile }) {
   const { hero, links, cv } = profile;
-  const [active, setActive] = useState(hero.layers[0].id);
+  const [active, setActive] = useState<LayerId>(hero.layers[0].id);
+  const [highlighted, setHighlighted] = useState<LayerId | null>(null);
+
+  const highlight = (id: LayerId | null) => {
+    setHighlighted(id);
+    if (id) setActive(id);
+  };
 
   return (
     <section id="top" className={classes.hero}>
@@ -27,9 +33,11 @@ export function Hero({ profile }: { profile: Profile }) {
                     className={classes.layer}
                     data-layer={layer.id}
                     aria-pressed={layer.id === active}
-                    onMouseEnter={() => setActive(layer.id)}
-                    onFocus={() => setActive(layer.id)}
-                    onClick={() => setActive(layer.id)}
+                    onMouseEnter={() => highlight(layer.id)}
+                    onMouseLeave={() => highlight(null)}
+                    onFocus={() => highlight(layer.id)}
+                    onBlur={() => highlight(null)}
+                    onClick={() => highlight(layer.id)}
                   >
                     <i aria-hidden="true" />
                     <b>{layer.name}</b>
@@ -46,7 +54,7 @@ export function Hero({ profile }: { profile: Profile }) {
               <SocialLinks links={links} />
             </div>
           </div>
-          <LayerStack layers={hero.layers} active={active} />
+          <LayerStack layers={hero.layers} active={active} highlighted={highlighted} onHighlight={highlight} caption={hero.stackCaption} />
         </div>
         <AiJourney steps={hero.aiJourney} />
       </Container>

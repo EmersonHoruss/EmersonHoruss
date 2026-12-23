@@ -14,6 +14,7 @@ export interface HeroLayer {
   id: LayerId;
   name: string;
   detail: string;
+  purpose: string;
 }
 
 export interface AiStep {
@@ -27,6 +28,7 @@ export interface HeroContent {
   role: string;
   title: string[];
   layers: HeroLayer[];
+  stackCaption: string;
   aiJourney: AiStep[];
 }
 
