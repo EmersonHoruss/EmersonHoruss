@@ -1,8 +1,36 @@
 // Everything hand-written about the profile lives here. Edit and re-run `node scripts/generate.mjs`.
 
 export const NAME = "Emerson Perales";
+export const FULL_NAME = "David Emerson Perales Villanueva";
+export const LOCATION = "Chiclayo, Peru";
+
+// GitHub Pages URL of the web portfolio (site/). Served from this repo.
+export const SITE_URL = "https://emersonhoruss.github.io/EmersonHoruss/";
+export const CV_FILE = "assets/cv/CV_David_Perales_FullStack_EN.pdf";
 
 export const PHRASES = ["Full Stack Developer", "Software Engineer", "AI-powered Development", "Building software end to end"];
+
+export const ABOUT = [
+  "I'm a Computer Science and Informatics Engineer with 4 years of experience in web software development, working as a Full Stack Developer.",
+  "I enjoy designing, building, and delivering software solutions, from backend architecture and APIs to intuitive and scalable user interfaces. Beyond my professional experience, I actively work on personal projects where I explore new technologies, experiment with ideas, and challenge myself to build meaningful software.",
+  "Recently, I've been integrating Artificial Intelligence into my development workflow, leveraging tools like Claude Code to improve productivity, automate development tasks, and explore new ways of building software.",
+];
+
+export const LINKS = {
+  github: "https://github.com/EmersonHoruss",
+  linkedin: "https://www.linkedin.com/in/david-emerson-perales-villanueva-7267231b5/",
+  youtube: "https://www.youtube.com/@emerson-Labs",
+  email: "peralesvillanuevaemerson@gmail.com",
+};
+
+export const SKILLS = [
+  ["Frontend", ["React", "Angular", "Vue", "Next.js", "TypeScript", "Tailwind", "MUI", "PWA", "Capacitor"]],
+  ["Backend", ["NestJS", "Node.js", "C#", ".NET", "Java", "Spring Boot", "REST", "GraphQL", "WebSockets"]],
+  ["Data & cloud", ["MySQL", "PostgreSQL", "SQL Server", "MongoDB", "Prisma", "AWS", "Azure", "Firebase", "Docker"]],
+  ["AI & tooling", ["OpenAI API", "Computer vision", "Python", "Claude Code", "GitHub Actions", "Git", "Linux"]],
+];
+
+export const INTERESTS = ["Artificial Intelligence", "AI Agents", "Claude Code", "Computer Vision", "Software Architecture", "Automation"];
 
 // link: where the card goes when clicked. links: extra links shown under the cards.
 // photo: a file in assets/generated/projects/ (800x400), or "incoming" for the work-in-progress art.

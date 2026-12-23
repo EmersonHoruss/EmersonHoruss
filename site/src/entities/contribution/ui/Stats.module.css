@@ -1,0 +1,47 @@
+.tile {
+  background-color: var(--app-tile) !important;
+}
+
+.tileBar {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--app-accent);
+  margin-bottom: 12px;
+}
+
+.tileValue {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    font-size: 24px;
+  }
+}
+
+/* 2px surface gap between stacked segments. */
+.langBar {
+  gap: 2px;
+  background: transparent;
+}
+
+.legend {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}

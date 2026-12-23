@@ -1,0 +1,29 @@
+import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const fixture = (name: string) =>
+  readFileSync(fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url)), "utf8");
+
+const json = (body: unknown) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+
+export const LIVE_USER = { public_repos: 42, followers: 7, following: 3 };
+
+export const LIVE_REPOS = [
+  { name: "erp", html_url: "https://github.com/EmersonHoruss/erp", fork: false, stargazers_count: 5, forks_count: 1, language: "TypeScript", pushed_at: "2026-12-20T10:00:00Z" },
+  { name: "CODEAD-backend", html_url: "https://github.com/EmersonHoruss/CODEAD-backend", fork: false, stargazers_count: 3, forks_count: 2, language: "Java", pushed_at: "2026-11-02T10:00:00Z" },
+  { name: "forked-lib", html_url: "https://github.com/EmersonHoruss/forked-lib", fork: true, stargazers_count: 100, forks_count: 50, language: "Go", pushed_at: "2026-12-22T10:00:00Z" },
+];
+
+/** Serves the generated JSON from fixtures and fakes the GitHub REST API, so tests never hit the network. */
+export async function mockData(page: Page, opts: { githubDown?: boolean; longDescription?: string } = {}) {
+  const profile = JSON.parse(fixture("profile.json"));
+  if (opts.longDescription) profile.projects[0].description = opts.longDescription;
+  await page.route("**/data/profile.json", (r) => r.fulfill(json(profile)));
+  await page.route("**/data/stats.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: fixture("stats.json") }));
+  await page.route("https://api.github.com/**", (r) => {
+    if (opts.githubDown) return r.fulfill({ status: 403, body: "rate limited" });
+    const url = new URL(r.request().url());
+    return r.fulfill(url.pathname.endsWith("/repos") ? json(LIVE_REPOS) : json(LIVE_USER));
+  });
+}

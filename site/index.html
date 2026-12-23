@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Emerson Perales — Full Stack Developer</title>
+    <meta name="description" content="Full Stack Developer from Peru with 4 years of experience building web and mobile apps with React, Angular, NestJS and C#. Projects, GitHub stats, experience and education." />
+    <meta property="og:title" content="Emerson Perales — Full Stack Developer" />
+    <meta property="og:description" content="Projects, GitHub stats, experience and education." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1117'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%2322d3ee'%3EEP%3C/text%3E%3C/svg%3E" />
+    <script>
+      // Apply the saved/system color scheme before first paint (same key Mantine uses), so there is no flash.
+      (function () {
+        var saved = localStorage.getItem("mantine-color-scheme-value");
+        var scheme = saved && saved !== "auto" ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-mantine-color-scheme", scheme);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>

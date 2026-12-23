@@ -1,0 +1,42 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--app-nav);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+}
+
+.brand {
+  font-family: var(--mantine-font-family-monospace);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--mantine-color-text);
+
+  & span {
+    color: var(--app-accent);
+  }
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.link {
+  color: var(--app-muted);
+  font-size: 15px;
+  font-weight: 500;
+
+  &:hover {
+    color: var(--mantine-color-text);
+    text-decoration: none;
+  }
+}

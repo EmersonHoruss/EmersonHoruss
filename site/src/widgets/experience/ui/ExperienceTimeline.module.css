@@ -1,0 +1,25 @@
+.item {
+  padding-left: 18px;
+}
+
+.bullet {
+  background: var(--app-bg);
+  border-color: var(--app-accent2);
+
+  [data-current] > & {
+    background: var(--app-accent);
+    border-color: var(--app-accent);
+    animation: pulse 2.4s infinite;
+  }
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-accent) 55%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 12px transparent; }
+}
+
+.highlight {
+  &::marker {
+    color: var(--app-accent);
+  }
+}

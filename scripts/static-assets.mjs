@@ -1,10 +1,10 @@
 // Assets that don't depend on GitHub data: greeting, project cards (+ mobile carousel),
-// the work-in-progress art, the experience timeline and education. Content lives in profile-data.mjs.
+// and the work-in-progress art. Content lives in profile-data.mjs.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { FONT, MONO, esc, wrap, textWidth } from "./theme.mjs";
-import { NAME, PHRASES, PROJECTS, EXPERIENCE, EDUCATION, CERTIFICATIONS } from "./profile-data.mjs";
+import { NAME, PHRASES, PROJECTS } from "./profile-data.mjs";
 
 const svgOpen = (w, h, label) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">\n<title>${esc(label)}</title>`;
@@ -223,81 +223,3 @@ ${dots}
 
 // Transparent 1px placeholder: hides the other cards on mobile, where the carousel shows them all.
 export const BLANK = `<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 1 1"/>`;
-
-// ---------------------------------------------------------------- timeline (experience / education)
-
-const TW = 460;
-const RAIL = 26;
-const TX = 56;
-const TMAX = TW - TX - 24;
-
-function timeline(t, entries, label, extra) {
-  let y = 24, body = "";
-  const dots = [];
-  for (const e of entries) {
-    dots.push({ y: y + 9, current: e.current });
-    body += `<text x="${TX}" y="${y + 14}" style="font-family:${FONT};font-size:13px;font-weight:700;letter-spacing:.07em;fill:${e.current ? t.accent : t.muted}">${esc(e.dates.toUpperCase())}</text>`;
-    y += 42;
-    for (const line of wrap(e.title, TMAX, 20, 0.58)) {
-      body += `<text x="${TX}" y="${y}" style="font-family:${FONT};font-size:20px;font-weight:700;fill:${t.text}">${esc(line)}</text>`;
-      y += 26;
-    }
-    for (const line of wrap(e.subtitle, TMAX, 16, 0.56)) {
-      body += `<text x="${TX}" y="${y - 2}" style="font-family:${FONT};font-size:16px;font-weight:600;fill:${t.accent2}">${esc(line)}</text>`;
-      y += 22;
-    }
-    y += 6;
-    for (const line of wrap(e.summary ?? "", TMAX, 16)) {
-      body += `<text x="${TX}" y="${y}" style="font-family:${FONT};font-size:16px;fill:${t.muted}">${esc(line)}</text>`;
-      y += 22;
-    }
-    for (const h of e.highlights ?? []) {
-      wrap(h, TMAX - 18, 15).forEach((line, i) => {
-        if (i === 0) body += `<path d="M${TX + 2} ${y - 10} l6 4 -6 4z" fill="${t.accent}"/>`;
-        body += `<text x="${TX + 18}" y="${y}" style="font-family:${FONT};font-size:15px;fill:${t.text}">${esc(line)}</text>`;
-        y += 21;
-      });
-    }
-    if (e.tech?.length) {
-      const c = chipRows(t, e.tech, TX, y + 2, TMAX, { size: 13, h: 26 });
-      body += c.svg;
-      y = c.bottom + 6;
-    }
-    y += 26;
-  }
-  if (extra) {
-    const c = extra(y);
-    body += c.svg;
-    y = c.bottom + 26;
-  }
-  const H = y;
-  let rail = `<path d="M${RAIL} ${dots[0].y}V${dots[dots.length - 1].y}" stroke="${t.border}" stroke-width="2"/>`;
-  for (const d of dots) {
-    if (d.current)
-      rail += `<circle cx="${RAIL}" cy="${d.y}" r="7" fill="${t.accent}" opacity=".35"><animate attributeName="r" values="7;14;7" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;0;.35" dur="2.4s" repeatCount="indefinite"/></circle>
-<circle cx="${RAIL}" cy="${d.y}" r="7" fill="${t.accent}"/>`;
-    else rail += `<circle cx="${RAIL}" cy="${d.y}" r="6" fill="${t.surface}" stroke="${t.accent2}" stroke-width="2.5"/>`;
-  }
-  return `${svgOpen(TW, H, label)}
-<rect x=".5" y=".5" width="${TW - 1}" height="${H - 1}" rx="12" fill="${t.surface}" stroke="${t.border}"/>
-${rail}
-${body}
-</svg>`;
-}
-
-export function renderExperience(t) {
-  const entries = EXPERIENCE.map((e) => ({ ...e, title: e.role, subtitle: e.type ? `${e.company} · ${e.type}` : e.company }));
-  const label = "Professional experience: " + EXPERIENCE.map((e) => `${e.role} at ${e.company} (${e.dates})`).join("; ");
-  return timeline(t, entries, label);
-}
-
-export function renderEducation(t) {
-  const entries = EDUCATION.map((e) => ({ ...e, subtitle: e.school, summary: e.note }));
-  const label = "Education: " + EDUCATION.map((e) => `${e.title}, ${e.school} (${e.dates})`).join("; ") +
-    ". Certifications and courses: " + CERTIFICATIONS.join(", ");
-  return timeline(t, entries, label, (y) => {
-    const head = `<text x="${TX}" y="${y + 4}" style="font-family:${FONT};font-size:13px;font-weight:700;letter-spacing:.07em;fill:${t.muted}">CERTIFICATIONS &amp; COURSES</text>`;
-    const c = chipRows(t, CERTIFICATIONS, TX, y + 18, TMAX, { size: 13, h: 28, prefix: "✓ " });
-    return { svg: head + c.svg, bottom: c.bottom };
-  });
-}

@@ -1,0 +1,101 @@
+.card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s, box-shadow 0.25s;
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--app-accent) 55%, var(--app-border));
+      box-shadow: 0 24px 60px -30px var(--app-accent);
+    }
+  }
+}
+
+.media {
+  position: relative;
+  background: #0b1020;
+  border-bottom: 1px solid var(--app-border);
+}
+
+/* Status pill sits on the photo, so it keeps dark styling in both schemes. */
+.status {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background: rgba(13, 17, 23, 0.82);
+  color: #22d3ee;
+  border: 1px solid rgba(34, 211, 238, 0.7);
+
+  &[data-incoming] {
+    color: #e3b341;
+    border-color: rgba(227, 179, 65, 0.8);
+  }
+}
+
+.body {
+  flex: 1;
+}
+
+.progress {
+  text-transform: none;
+  font-weight: 600;
+
+  &[data-state="done"] {
+    color: var(--app-good);
+    border-color: var(--app-good);
+  }
+
+  &[data-state="wip"] {
+    color: var(--app-warn);
+    border-color: var(--app-warn);
+  }
+}
+
+.progressDot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.6px solid currentColor;
+
+  [data-state="done"] & {
+    background: currentColor;
+  }
+}
+
+.indicators {
+  position: static;
+  margin-top: 18px;
+}
+
+.indicator {
+  width: 8px;
+  height: 8px;
+  background: var(--app-border);
+  transition: width 0.25s, background-color 0.25s;
+
+  &[data-active] {
+    width: 22px;
+    background: var(--app-accent);
+  }
+}
+
+/* Exactly two lines tall (clamped with an ellipsis) so every card lines up; full text in the tooltip. */
+.description {
+  min-height: calc(2 * 1.55em);
+  line-height: 1.55;
+  cursor: help;
+  border-radius: 4px;
+}
+
+/* Every row as tall as the tallest card, so all cards match, not just the ones sharing a row. */
+.grid {
+  grid-auto-rows: 1fr;
+}

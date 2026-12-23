@@ -1,22 +1,25 @@
 #!/usr/bin/env node
-// Generates the profile README stats as themed SVG cards (dark + light).
+// Builds everything data-driven for the profile:
+//   - the web portfolio data (site/public/data/*.json) and the files it links to (site/public/assets/)
+//   - the README cover: themed SVG cards (dark + light) and the sections between <!-- X:START/END --> markers
 //
 //   GH_TOKEN=xxx node scripts/generate.mjs          -> real data from the GitHub GraphQL API
 //   node scripts/generate.mjs --mock=data.json       -> saved/sample data, for previewing the design
-//   node scripts/generate.mjs --static               -> only the assets that need no GitHub data
-//
-// Output: assets/generated/**.svg and the README sections between the
-// <!-- PROJECTS:… --> and <!-- STATS:… --> markers. Everything else in the README is hand-written.
+//   node scripts/generate.mjs --static               -> only what needs no GitHub data
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderHello, renderIncoming, renderProjects, renderExperience, renderEducation, BLANK } from "./static-assets.mjs";
-import { PROJECTS } from "./profile-data.mjs";
+import { renderHello, renderIncoming, renderProjects, BLANK } from "./static-assets.mjs";
+import {
+  NAME, FULL_NAME, LOCATION, PHRASES, ABOUT, LINKS, SKILLS, INTERESTS, CV_FILE, SITE_URL,
+  PROJECTS, EXPERIENCE, EDUCATION, CERTIFICATIONS,
+} from "./profile-data.mjs";
 import { THEMES, FONT, esc, fmt } from "./theme.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "assets", "generated");
+const SITE = join(ROOT, "site", "public");
 const USER = process.env.GH_USER || "EmersonHoruss";
 const TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 const STATIC_ONLY = process.argv.includes("--static");
@@ -25,7 +28,6 @@ const MOCK = process.argv.find((a) => a.startsWith("--mock="))?.slice(7);
 // Languages that are build noise rather than something you "use".
 const EXCLUDED_LANGS = new Set(["Batchfile", "Procfile", "Dockerfile", "Makefile"]);
 const MAX_LANGS = 8; // categorical slots; the rest folds into "Other"
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // ---------------------------------------------------------------- data
 
@@ -148,9 +150,13 @@ function summarize(raw) {
 
   // Overall languages: code size across all your own (non-fork) repos, private included.
   const overallLangs = {};
+  const langRepos = {}; // how many repositories use each language
   for (const r of raw.repos)
     for (const e of r.languages.edges)
-      if (!EXCLUDED_LANGS.has(e.node.name)) overallLangs[e.node.name] = (overallLangs[e.node.name] || 0) + e.size;
+      if (!EXCLUDED_LANGS.has(e.node.name)) {
+        overallLangs[e.node.name] = (overallLangs[e.node.name] || 0) + e.size;
+        langRepos[e.node.name] = (langRepos[e.node.name] || 0) + 1;
+      }
 
   const total = (k) => years.reduce((s, y) => s + y[k], 0);
   return {
@@ -167,6 +173,7 @@ function summarize(raw) {
       privateRepos: raw.repos.filter((r) => r.isPrivate).length,
     },
     overallLangs,
+    langRepos,
   };
 }
 
@@ -256,23 +263,6 @@ function columnChart(t, values, labels, { top, height, highlight }) {
 
 // ---------------------------------------------------------------- cards
 
-function yearCard(t, y, now) {
-  const isCurrent = y.year === now.getUTCFullYear();
-  const range = isCurrent ? `Jan 1 – ${MONTHS[now.getUTCMonth()]} ${now.getUTCDate()}, ${y.year}` : `Jan 1 – Dec 31, ${y.year}`;
-  const body = [
-    header(t, "activity", String(y.year), `<tspan class="num" style="font-size:15px">${fmt(y.contributions)}</tspan> contributions · ${range}`),
-    tiles(t, [["Commits", y.commits], ["Pull requests", y.prs], ["Issues", y.issues], ["Stars earned", y.stars]], 60, 4),
-    `<text x="${PAD}" y="168" class="lbl">Contributions per month</text>`,
-    columnChart(
-      t,
-      y.months.map((v, i) => (i > y.lastMonth ? null : v)),
-      MONTHS.map((m) => m[0] + m.slice(1)),
-      { top: 178, height: 96, highlight: (i) => isCurrent && i === y.lastMonth },
-    ),
-  ].join("\n");
-  return frame(t, 304, body, `${y.year}: ${y.contributions} contributions, ${y.commits} commits, ${y.prs} pull requests, ${y.issues} issues, ${y.stars} stars earned`);
-}
-
 function overviewCard(t, s) {
   const o = s.overall;
   const yrs = [...s.years].reverse();
@@ -287,14 +277,22 @@ function overviewCard(t, s) {
   return frame(t, 384, body, `All-time: ${o.contributions} contributions, ${o.commits} commits, ${o.prs} pull requests, ${o.stars} stars`);
 }
 
-function langCard(t, title, accentWord, note, langs, colorMap) {
+// Percentages per language; anything without a color slot (or < 0.5%) folds into "Other".
+// Each entry carries `slot` (its fixed categorical color index) or `other: true`.
+function langBreakdown(langs, colorMap) {
   const total = Object.values(langs).reduce((a, b) => a + b, 0);
   const items = Object.entries(langs).map(([name, v]) => ({ name, pct: total ? (v / total) * 100 : 0 }))
     .sort((a, b) => b.pct - a.pct);
-  const shown = items.filter((l) => l.name in colorMap && l.pct >= 0.5).slice(0, MAX_LANGS);
+  const shown = items.filter((l) => l.name in colorMap && l.pct >= 0.5).slice(0, MAX_LANGS)
+    .map((l) => ({ ...l, slot: colorMap[l.name] }));
   const otherPct = 100 - shown.reduce((s, l) => s + l.pct, 0);
-  if (otherPct >= 0.05) shown.push({ name: "Other", pct: otherPct, other: true });
-  const color = (l) => (l.other ? t.other : t.series[colorMap[l.name]]);
+  if (total && otherPct >= 0.05) shown.push({ name: "Other", pct: otherPct, other: true });
+  return shown.map((l) => ({ ...l, pct: Math.round(l.pct * 10) / 10 }));
+}
+
+function langCard(t, title, accentWord, note, langs, colorMap) {
+  const shown = langBreakdown(langs, colorMap);
+  const color = (l) => (l.other ? t.other : t.series[l.slot]);
 
   const bw = W - 2 * PAD;
   let x = PAD;
@@ -343,33 +341,32 @@ function picture(name, alt) {
 </picture>`;
 }
 
-function centered(html) {
-  return `<p align="center">\n${html}\n</p>`;
+function statsSection(s) {
+  return [
+    `<p align="center">`,
+    picture("overview", "All-time GitHub stats"),
+    picture("languages-all", "Most used languages overall"),
+    `</p>`,
+    "",
+    `<p align="center"><a href="${SITE_URL}#stats"><b>📅 See my stats year by year →</b></a><br>`,
+    `<sub>Auto-updated daily · last update ${s.now.toISOString().slice(0, 10)} · includes private contributions</sub></p>`,
+  ].join("\n");
 }
 
-function statsSection(s) {
-  // "General" (all-time) is always visible; each year is a collapsible, newest first.
-  // contributionYears comes from the API, so a new year appears on its own.
-  const parts = [
-    centered(picture("overview", "All-time GitHub stats") + "\n" + picture("languages-all", "Most used languages overall")),
+function experienceSection() {
+  const rows = EXPERIENCE.map((e) => `- **${e.role}** · ${e.company}${e.type ? ` (${e.type})` : ""} · <sub>${e.dates.replace("—", "–")}</sub>`);
+  const edu = EDUCATION.map((e) => `- **${e.title}** · ${e.school} · <sub>${e.dates.replace("—", "–")}</sub>`);
+  return [
+    "**💼 Experience**",
     "",
-    "#### 📅 Switch to a year",
+    ...rows,
     "",
-  ];
-  for (const y of s.years) {
-    parts.push(
-      `<details>`,
-      `<summary><b>${y.year}</b> &nbsp;·&nbsp; ${fmt(y.contributions)} contributions</summary>`,
-      "<br>",
-      "",
-      centered(picture(`year-${y.year}`, `${y.year} activity`) + "\n" + picture(`languages-${y.year}`, `${y.year} languages`)),
-      "",
-      "</details>",
-      "",
-    );
-  }
-  parts.push(`<sub>Auto-updated daily by a GitHub Action · last update ${s.now.toISOString().slice(0, 10)} · includes private contributions</sub>`);
-  return parts.join("\n");
+    "**🎓 Education**",
+    "",
+    ...edu,
+    "",
+    `<p align="center"><a href="${SITE_URL}#experience"><b>View full experience in my portfolio →</b></a></p>`,
+  ].join("\n");
 }
 
 // ---------------------------------------------------------------- projects section
@@ -403,29 +400,66 @@ function replaceSection(readme, name, content) {
   return readme.replace(re, (_, a, b) => `${a}\n${content}\n${b}`);
 }
 
-async function writeAll(files) {
-  for (const [name, svg] of Object.entries(files)) {
-    await mkdir(dirname(join(OUT, name)), { recursive: true });
-    await writeFile(join(OUT, name), svg);
+async function writeAll(dir, files) {
+  for (const [name, body] of Object.entries(files)) {
+    await mkdir(dirname(join(dir, name)), { recursive: true });
+    await writeFile(join(dir, name), body);
   }
+}
+
+// Web portfolio data (site/data/*.json) + the files it links to (site/assets/).
+async function writeSiteProfile() {
+  const assets = join(SITE, "assets");
+  await mkdir(join(assets, "projects"), { recursive: true });
+  for (const p of PROJECTS) {
+    if (p.photo !== "incoming") await copyFile(join(OUT, "projects", p.photo), join(assets, "projects", p.photo));
+  }
+  await writeFile(join(assets, "projects", "incoming.svg"), renderIncoming());
+  await copyFile(join(ROOT, CV_FILE), join(assets, basename(CV_FILE)));
+  const profile = {
+    name: NAME, fullName: FULL_NAME, location: LOCATION, phrases: PHRASES, about: ABOUT, links: LINKS,
+    cv: `assets/${basename(CV_FILE)}`, skills: SKILLS, interests: INTERESTS,
+    projects: PROJECTS.map((p) => ({ ...p, photo: `assets/projects/${p.photo === "incoming" ? "incoming.svg" : p.photo}` })),
+    experience: EXPERIENCE, education: EDUCATION, certifications: CERTIFICATIONS,
+  };
+  await writeAll(SITE, { "data/profile.json": JSON.stringify(profile, null, 2) });
+}
+
+// Dates go out as ISO strings; the front end formats them (Luxon).
+function siteStats(s, colorMap) {
+  const withRepos = (list) => list.map((l) => (l.other ? l : { ...l, repos: s.langRepos[l.name] ?? 0 }));
+  return {
+    updated: s.now.toISOString(),
+    since: s.since,
+    overall: { ...s.overall, years: s.years.length, languages: withRepos(langBreakdown(s.overallLangs, colorMap)) },
+    years: s.years.map((y) => ({
+      year: y.year, contributions: y.contributions, commits: y.commits, prs: y.prs, issues: y.issues,
+      reviews: y.reviews, stars: y.stars,
+      months: y.months.slice(0, y.lastMonth + 1).map((contributions, i) => ({
+        month: `${y.year}-${String(i + 1).padStart(2, "0")}`,
+        contributions,
+      })),
+      languages: langBreakdown(y.langs, colorMap),
+    })),
+  };
 }
 
 async function main() {
   const readmePath = join(ROOT, "README.md");
   let readme = await readFile(readmePath, "utf8");
 
-  // 1. Assets that need no GitHub data — always regenerated, even if the API call below fails.
+  // 1. Everything that needs no GitHub data — always regenerated, even if the API call below fails.
   const fixed = { "projects/incoming.svg": renderIncoming(), "projects/blank.svg": BLANK };
   for (const [mode, t] of Object.entries(THEMES)) {
     fixed[`hello-${mode}.svg`] = renderHello(t);
-    fixed[`experience-${mode}.svg`] = renderExperience(t);
-    fixed[`education-${mode}.svg`] = renderEducation(t);
     for (const [name, svg] of Object.entries(renderProjects(t, ROOT))) fixed[`projects/${name}-${mode}.svg`] = svg;
   }
-  await writeAll(fixed);
+  await writeAll(OUT, fixed);
+  await writeSiteProfile();
   readme = replaceSection(readme, "PROJECTS", projectsSection());
+  readme = replaceSection(readme, "EXPERIENCE", experienceSection());
   await writeFile(readmePath, readme);
-  console.log(`Wrote ${Object.keys(fixed).length} static SVGs.`);
+  console.log(`Wrote ${Object.keys(fixed).length} static SVGs and site/public/data/profile.json.`);
   if (STATIC_ONLY) return;
 
   // 2. Stats from the GitHub API.
@@ -441,14 +475,11 @@ async function main() {
   for (const [mode, t] of Object.entries(THEMES)) {
     files[`overview-${mode}.svg`] = overviewCard(t, s);
     files[`languages-all-${mode}.svg`] = langCard(t, "languages", "Overall", "by code size, all repositories", s.overallLangs, colorMap);
-    for (const y of s.years) {
-      files[`year-${y.year}-${mode}.svg`] = yearCard(t, y, s.now);
-      files[`languages-${y.year}-${mode}.svg`] = langCard(t, "languages", String(y.year), "weighted by commits that year", y.langs, colorMap);
-    }
   }
-  await writeAll(files);
+  await writeAll(OUT, files);
+  await writeAll(SITE, { "data/stats.json": JSON.stringify(siteStats(s, colorMap)) });
   await writeFile(readmePath, replaceSection(readme, "STATS", statsSection(s)));
-  console.log(`Wrote ${Object.keys(files).length} stats SVGs for ${s.years.length} years (${s.years.map((y) => y.year).join(", ")}).`);
+  console.log(`Wrote ${Object.keys(files).length} stats SVGs and site/public/data/stats.json (${s.years.map((y) => y.year).join(", ")}).`);
 }
 
 main().catch((e) => {
