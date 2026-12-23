@@ -3,20 +3,23 @@
 //
 //   GH_TOKEN=xxx node scripts/generate.mjs          -> real data from the GitHub GraphQL API
 //   node scripts/generate.mjs --mock=data.json       -> saved/sample data, for previewing the design
+//   node scripts/generate.mjs --static               -> only the assets that need no GitHub data
 //
-// Output: assets/generated/*.svg and the section of README.md between
-// <!-- STATS:START --> and <!-- STATS:END -->. Everything else in the README is hand-written.
+// Output: assets/generated/**.svg and the README sections between the
+// <!-- PROJECTS:… --> and <!-- STATS:… --> markers. Everything else in the README is hand-written.
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderHello, renderBanners } from "./static-assets.mjs";
+import { renderHello, renderIncoming, renderProjects, renderExperience, renderEducation, BLANK } from "./static-assets.mjs";
+import { PROJECTS } from "./profile-data.mjs";
 import { THEMES, FONT, esc, fmt } from "./theme.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "assets", "generated");
 const USER = process.env.GH_USER || "EmersonHoruss";
 const TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+const STATIC_ONLY = process.argv.includes("--static");
 const MOCK = process.argv.find((a) => a.startsWith("--mock="))?.slice(7);
 
 // Languages that are build noise rather than something you "use".
@@ -180,7 +183,7 @@ function buildColorMap(s) {
 
 // ---------------------------------------------------------------- svg pieces
 
-const W = 600;
+const W = 520;
 const PAD = 24;
 
 function frame(t, h, body, label) {
@@ -336,31 +339,30 @@ function picture(name, alt) {
   return `<picture>
   <source media="(prefers-color-scheme: dark)" srcset="${p}-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="${p}-light.svg">
-  <img alt="${esc(alt)}" src="${p}-light.svg" width="100%">
+  <img alt="${esc(alt)}" src="${p}-light.svg" width="640">
 </picture>`;
 }
 
+function centered(html) {
+  return `<p align="center">\n${html}\n</p>`;
+}
+
 function statsSection(s) {
-  const current = s.now.getUTCFullYear();
+  // "General" (all-time) is always visible; each year is a collapsible, newest first.
+  // contributionYears comes from the API, so a new year appears on its own.
   const parts = [
-    picture("overview", "All-time GitHub stats"),
+    centered(picture("overview", "All-time GitHub stats") + "\n" + picture("languages-all", "Most used languages overall")),
     "",
-    picture("languages-all", "Most used languages overall"),
-    "",
-    "### 📅 Year by year",
-    "",
-    "<sub>Tap a year to expand it.</sub>",
+    "#### 📅 Switch to a year",
     "",
   ];
   for (const y of s.years) {
     parts.push(
-      `<details${y.year === current ? " open" : ""}>`,
-      `<summary><b>${y.year}</b> · ${fmt(y.contributions)} contributions · ${fmt(y.commits)} commits · ${fmt(y.prs)} PRs</summary>`,
+      `<details>`,
+      `<summary><b>${y.year}</b> &nbsp;·&nbsp; ${fmt(y.contributions)} contributions</summary>`,
       "<br>",
       "",
-      picture(`year-${y.year}`, `${y.year} activity`),
-      "",
-      picture(`languages-${y.year}`, `${y.year} languages`),
+      centered(picture(`year-${y.year}`, `${y.year} activity`) + "\n" + picture(`languages-${y.year}`, `${y.year} languages`)),
       "",
       "</details>",
       "",
@@ -370,19 +372,71 @@ function statsSection(s) {
   return parts.join("\n");
 }
 
+// ---------------------------------------------------------------- projects section
+
+// Desktop: loose cards side by side (they wrap to one per row on narrow screens).
+// Mobile (<768px): the first card becomes an auto-playing carousel of all projects and the others collapse to 1px.
+function projectCard(p, i) {
+  const base = "./assets/generated/projects";
+  const mobile = (mode) => (i === 0 ? `${base}/carousel-${mode}.svg` : `${base}/blank.svg`);
+  const pic = `<picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="${mobile("dark")}">
+  <source media="(max-width: 767px)" srcset="${mobile("light")}">
+  <source media="(prefers-color-scheme: dark)" srcset="${base}/card-${p.id}-dark.svg">
+  <img alt="${esc(p.name)} — ${esc(p.description)}" src="${base}/card-${p.id}-light.svg">
+</picture>`;
+  return p.link ? `<a href="${esc(p.link)}">${pic}</a>` : pic;
+}
+
+function projectsSection() {
+  const links = PROJECTS.filter((p) => p.links?.length)
+    .map((p) => `<b>${esc(p.name)}</b> &nbsp;${p.links.map(([l, u]) => `<a href="${esc(u)}">${l}</a>`).join(" · ")}`)
+    .join(" &nbsp;|&nbsp; ");
+  return [`<p align="center">`, PROJECTS.map(projectCard).join("\n"), `</p>`, "", `<p align="center"><sub>${links}</sub></p>`].join("\n");
+}
+
 // ---------------------------------------------------------------- main
 
+function replaceSection(readme, name, content) {
+  const re = new RegExp(`(<!-- ${name}:START -->)[\\s\\S]*?(<!-- ${name}:END -->)`);
+  if (!re.test(readme)) throw new Error(`README.md is missing the <!-- ${name}:START --> / <!-- ${name}:END --> markers.`);
+  return readme.replace(re, (_, a, b) => `${a}\n${content}\n${b}`);
+}
+
+async function writeAll(files) {
+  for (const [name, svg] of Object.entries(files)) {
+    await mkdir(dirname(join(OUT, name)), { recursive: true });
+    await writeFile(join(OUT, name), svg);
+  }
+}
+
 async function main() {
+  const readmePath = join(ROOT, "README.md");
+  let readme = await readFile(readmePath, "utf8");
+
+  // 1. Assets that need no GitHub data — always regenerated, even if the API call below fails.
+  const fixed = { "projects/incoming.svg": renderIncoming(), "projects/blank.svg": BLANK };
+  for (const [mode, t] of Object.entries(THEMES)) {
+    fixed[`hello-${mode}.svg`] = renderHello(t);
+    fixed[`experience-${mode}.svg`] = renderExperience(t);
+    fixed[`education-${mode}.svg`] = renderEducation(t);
+    for (const [name, svg] of Object.entries(renderProjects(t, ROOT))) fixed[`projects/${name}-${mode}.svg`] = svg;
+  }
+  await writeAll(fixed);
+  readme = replaceSection(readme, "PROJECTS", projectsSection());
+  await writeFile(readmePath, readme);
+  console.log(`Wrote ${Object.keys(fixed).length} static SVGs.`);
+  if (STATIC_ONLY) return;
+
+  // 2. Stats from the GitHub API.
   let raw;
   if (MOCK) raw = JSON.parse(await readFile(MOCK, "utf8"));
   else {
-    if (!TOKEN) throw new Error("Set GH_TOKEN (or run with --mock=file.json).");
+    if (!TOKEN) throw new Error("Set GH_TOKEN (or run with --mock=file.json or --static).");
     raw = await fetchAll();
   }
   const s = summarize(raw);
   const colorMap = buildColorMap(s);
-  await mkdir(OUT, { recursive: true });
-
   const files = {};
   for (const [mode, t] of Object.entries(THEMES)) {
     files[`overview-${mode}.svg`] = overviewCard(t, s);
@@ -391,17 +445,10 @@ async function main() {
       files[`year-${y.year}-${mode}.svg`] = yearCard(t, y, s.now);
       files[`languages-${y.year}-${mode}.svg`] = langCard(t, "languages", String(y.year), "weighted by commits that year", y.langs, colorMap);
     }
-    files[`hello-${mode}.svg`] = renderHello(t);
-    for (const [name, svg] of Object.entries(renderBanners(t))) files[`project-${name}-${mode}.svg`] = svg;
   }
-  for (const [name, svg] of Object.entries(files)) await writeFile(join(OUT, name), svg);
-
-  const readmePath = join(ROOT, "README.md");
-  const readme = await readFile(readmePath, "utf8");
-  const re = /(<!-- STATS:START -->)[\s\S]*?(<!-- STATS:END -->)/;
-  if (!re.test(readme)) throw new Error("README.md is missing the <!-- STATS:START --> / <!-- STATS:END --> markers.");
-  await writeFile(readmePath, readme.replace(re, `$1\n${statsSection(s)}\n$2`));
-  console.log(`Wrote ${Object.keys(files).length} SVGs for ${s.years.length} years (${s.years.map((y) => y.year).join(", ")}).`);
+  await writeAll(files);
+  await writeFile(readmePath, replaceSection(readme, "STATS", statsSection(s)));
+  console.log(`Wrote ${Object.keys(files).length} stats SVGs for ${s.years.length} years (${s.years.map((y) => y.year).join(", ")}).`);
 }
 
 main().catch((e) => {

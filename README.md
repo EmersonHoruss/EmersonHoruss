@@ -11,6 +11,8 @@
 [![Email](https://img.shields.io/badge/Email-0E7490?style=for-the-badge&logo=gmail&logoColor=white)](mailto:peralesvillanuevaemerson@gmail.com)
 [![Portfolio](https://img.shields.io/badge/Portfolio-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/EmersonHoruss?tab=repositories)
 
+[![Download CV](https://img.shields.io/badge/Download_CV-Full_Stack_Developer-22D3EE?style=for-the-badge&logo=adobeacrobatreader&logoColor=white&labelColor=0D1117)](https://github.com/EmersonHoruss/EmersonHoruss/raw/main/assets/cv/CV_David_Perales_FullStack_EN.pdf)
+
 </div>
 
 ## 👨‍💻 About me
@@ -26,97 +28,71 @@ Recently, I've been integrating **Artificial Intelligence** into my development 
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=ts,js,java,python,react,nextjs,angular,vue,tailwind,materialui,vite,nodejs,nestjs,spring,prisma,mysql,postgres,mongodb,docker,aws,githubactions,git,linux,vscode,idea&perline=9&theme=dark">
-  <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=ts,js,java,python,react,nextjs,angular,vue,tailwind,materialui,vite,nodejs,nestjs,spring,prisma,mysql,postgres,mongodb,docker,aws,githubactions,git,linux,vscode,idea&perline=9&theme=light">
-  <img alt="TypeScript, JavaScript, Java, Python, React, Next.js, Angular, Vue, Tailwind, MUI, Vite, Node.js, NestJS, Spring, Prisma, MySQL, PostgreSQL, MongoDB, Docker, AWS, GitHub Actions, Git, Linux, VS Code, IntelliJ" src="https://skillicons.dev/icons?i=ts,js,java,python,react,nextjs,angular,vue,tailwind,materialui,vite,nodejs,nestjs,spring,prisma,mysql,postgres,mongodb,docker,aws,githubactions,git,linux,vscode,idea&perline=9&theme=light">
+  <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=ts,js,java,cs,python,react,angular,vue,nextjs,tailwind,materialui,nodejs,nestjs,spring,dotnet,graphql,prisma,mysql,postgres,mongodb,firebase,aws,azure,docker,githubactions,git,linux,vscode&perline=10&theme=dark">
+  <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=ts,js,java,cs,python,react,angular,vue,nextjs,tailwind,materialui,nodejs,nestjs,spring,dotnet,graphql,prisma,mysql,postgres,mongodb,firebase,aws,azure,docker,githubactions,git,linux,vscode&perline=10&theme=light">
+  <img alt="TypeScript, JavaScript, Java, C#, Python, React, Angular, Vue, Next.js, Tailwind, MUI, Node.js, NestJS, Spring, .NET, GraphQL, Prisma, MySQL, PostgreSQL, MongoDB, Firebase, AWS, Azure, Docker, GitHub Actions, Git, Linux, VS Code" src="https://skillicons.dev/icons?i=ts,js,java,cs,python,react,angular,vue,nextjs,tailwind,materialui,nodejs,nestjs,spring,dotnet,graphql,prisma,mysql,postgres,mongodb,firebase,aws,azure,docker,githubactions,git,linux,vscode&perline=10&theme=light">
 </picture>
 
 </div>
 
 ## 🚀 Featured projects
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-<a href="https://www.youtube.com/watch?v=HrXlCTno6TA&t=16s">
+<!-- PROJECTS:START -->
+<p align="center">
+<a href="https://www.youtube.com/watch?v=HrXlCTno6TA&amp;t=16s"><picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/generated/projects/carousel-dark.svg">
+  <source media="(max-width: 767px)" srcset="./assets/generated/projects/carousel-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/projects/card-codead-dark.svg">
+  <img alt="CODEAD — An entity modeling language that generates Spring Boot backends with CRUD operations and advanced query construction." src="./assets/generated/projects/card-codead-light.svg">
+</picture></a>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/project-codead-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/generated/project-codead-light.svg">
-  <img alt="CODEAD" src="./assets/generated/project-codead-light.svg" width="100%">
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/generated/projects/blank.svg">
+  <source media="(max-width: 767px)" srcset="./assets/generated/projects/blank.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/projects/card-adysa-dark.svg">
+  <img alt="ADYSA — Multi-branch sales and stock system with real-time sync and offline mode. Ships as a PWA and an Android app." src="./assets/generated/projects/card-adysa-light.svg">
 </picture>
-</a>
-
-**CODEAD** · *Code generation system*
-
-An entity modeling language that automatically generates backends with CRUD operations and advanced query construction.
-
-<sub>**Java 17 · Spring Boot 3 · ANTLR4 · FreeMarker · WebSocket · React · TypeScript · MUI**</sub>
-
-▶️ [Demo](https://www.youtube.com/watch?v=HrXlCTno6TA&t=16s) · ⚙️ [Backend](https://github.com/EmersonHoruss/CODEAD-backend) · 🖥️ [Frontend](https://github.com/EmersonHoruss/CODEAD) · 📘 [User manual](https://github.com/EmersonHoruss/CODEAD-user-manual)
-
-</td>
-<td width="50%" valign="top">
-
+<a href="https://github.com/EmersonHoruss/erp"><picture>
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/generated/projects/blank.svg">
+  <source media="(max-width: 767px)" srcset="./assets/generated/projects/blank.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/projects/card-corex-dark.svg">
+  <img alt="COREX ERP — ERP for a clothing retail business: inventory, sales, products and store operations." src="./assets/generated/projects/card-corex-light.svg">
+</picture></a>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/project-adysa-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/generated/project-adysa-light.svg">
-  <img alt="ADYSA" src="./assets/generated/project-adysa-light.svg" width="100%">
+  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/generated/projects/blank.svg">
+  <source media="(max-width: 767px)" srcset="./assets/generated/projects/blank.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/projects/card-agent-dark.svg">
+  <img alt="AI AGENT — An agent that invites each worker back for the next campaign, based on their experience and availability." src="./assets/generated/projects/card-agent-light.svg">
 </picture>
+</p>
 
-**ADYSA** · *Sales & inventory platform*
-
-My first commercially sold product: a mobile-first sales and stock system for a business with two branches. Works offline and syncs in real time, on the web and as an Android app.
-
-<sub>**Turborepo monorepo · NestJS · Prisma · MySQL · Socket.IO · React 19 · Mantine · TanStack Query · Capacitor · Vitest · Playwright**</sub>
-
-🔒 Private repository, built for a client
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/project-corex-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/generated/project-corex-light.svg">
-  <img alt="COREX ERP" src="./assets/generated/project-corex-light.svg" width="100%">
-</picture>
-
-**COREX ERP** · *Retail management*
-
-An ERP for a clothing retail business: inventory, sales, products and store operations.
-
-<sub>**NestJS · Next.js · PostgreSQL**</sub>
-
-🚧 In progress
-
-</td>
-<td width="50%" valign="top">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/project-agent-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/generated/project-agent-light.svg">
-  <img alt="AI Agent" src="./assets/generated/project-agent-light.svg" width="100%">
-</picture>
-
-**AI AGENT** · *Automation with AI*
-
-An AI agent to automate real-world tasks. More details soon.
-
-<sub>**AI · LLMs · Automation**</sub>
-
-⏳ Coming soon
-
-</td>
-</tr>
-</table>
+<p align="center"><sub><b>CODEAD</b> &nbsp;<a href="https://www.youtube.com/watch?v=HrXlCTno6TA&amp;t=16s">▶️ Demo</a> · <a href="https://github.com/EmersonHoruss/CODEAD-backend">⚙️ Backend</a> · <a href="https://github.com/EmersonHoruss/editor-with-web-pack">🖥️ Frontend</a> · <a href="https://github.com/EmersonHoruss/CODEAD-user-manual">📘 User manual</a> &nbsp;|&nbsp; <b>COREX ERP</b> &nbsp;<a href="https://github.com/EmersonHoruss/erp">📦 Repository</a></sub></p>
+<!-- PROJECTS:END -->
 
 ## 📊 GitHub stats
 
 <!-- STATS:START -->
 <sub>Stats are being generated by the GitHub Action…</sub>
 <!-- STATS:END -->
+
+## 💼 Professional experience
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/experience-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/generated/experience-light.svg">
+  <img alt="Professional experience: Full Stack Developer at Adysa (Oct 2026 – Present); Full Stack Developer at Latidos Care (Oct 2025 – Sep 2026); Backend Developer at Neele-Vat Peru (Sep 2024 – Sep 2025); Full Stack Developer at Central Time Developers (Dec 2022 – Jun 2024); Frontend Web Instructor and earlier roles (2021 – 2023)" src="./assets/generated/experience-light.svg" width="640">
+</picture>
+</p>
+
+## 🎓 Education
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/education-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/generated/education-light.svg">
+  <img alt="Education: Master's in Artificial Intelligence, Universidad César Vallejo (2026 – Present); Computer and Informatics Engineering, Universidad Nacional Pedro Ruiz Gallo (2023, ranked 2nd). Certifications: AZ-900 Azure Fundamentals, Full Stack Open, Oracle Next Education" src="./assets/generated/education-light.svg" width="640">
+</picture>
+</p>
 
 ## 🧪 Currently exploring
 

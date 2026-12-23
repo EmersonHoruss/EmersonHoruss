@@ -33,6 +33,7 @@ jobs:
         run: node scripts/generate.mjs
 
       - name: Commit changes
+        if: always() # publish the static assets even if the stats step failed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
