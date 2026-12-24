@@ -132,7 +132,7 @@ test("contact links are icons that reveal their value on hover", async ({ page }
 test("hero presents AI as the leading layer and shows the AI path", async ({ page }) => {
   const hero = page.locator("#top");
   await expect(hero.getByText("Emerson Perales", { exact: true })).toBeVisible();
-  await expect(hero.getByRole("heading", { level: 1 })).toContainText("AI included.");
+  await expect(hero.getByRole("heading", { level: 1 })).toContainText("Smart products.");
   await expect(hero.getByRole("button", { name: /^AI/ })).toHaveAttribute("aria-pressed", "true");
   await expect(hero.getByText("Building an AI agent")).toBeVisible();
 
