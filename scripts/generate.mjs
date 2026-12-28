@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// Builds everything data-driven for the profile:
-//   - the web portfolio data (site/public/data/*.json) and the files it links to (site/public/assets/)
-//   - the README cover: themed SVG cards (dark + light) and the sections between <!-- X:START/END --> markers
+// Builds the data of the web portfolio (site/public/data/*.json) and the files it links to (site/public/assets/).
+// The README has its own script: readme.mjs.
 //
 //   GH_TOKEN=xxx node scripts/generate.mjs          -> real data from the GitHub GraphQL API
 //   node scripts/generate.mjs --mock=data.json       -> saved/sample data, for previewing the design
@@ -10,17 +9,15 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderHello, renderIncoming, renderProjects, BLANK } from "./static-assets.mjs";
+import { renderIncoming } from "./incoming-art.mjs";
 import {
-  NAME, FULL_NAME, LOCATION, PHRASES, ABOUT, HERO, LINKS, SKILLS, INTERESTS, CV_FILES, SITE_URL,
+  NAME, FULL_NAME, LOCATION, PHRASES, ABOUT, HERO, LINKS, SKILLS, INTERESTS, CV_FILES,
   PROJECTS, EXPERIENCE, EDUCATION, CERTIFICATIONS,
 } from "./profile-data.mjs";
 import { translateProfile } from "./translate.mjs";
 import { TRANSLATIONS } from "./translations/index.mjs";
-import { THEMES, FONT, esc, fmt } from "./theme.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "assets", "generated");
 const SITE = join(ROOT, "site", "public");
 const USER = process.env.GH_USER || "EmersonHoruss";
 const TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
@@ -147,7 +144,7 @@ function langShares(languages) {
 
 // One month split by repository visibility. "other" = issues, reviews and new repositories.
 function shapeMonth(month, c, repos) {
-  const out = { month, issues: c?.totalIssueContributions ?? 0 };
+  const out = { month };
   for (const v of VISIBILITIES) {
     out[v] = {
       commits: 0, prs: 0, other: 0, languages: {},
@@ -209,15 +206,6 @@ function summarize(raw) {
     since: new Date(raw.createdAt).getUTCFullYear(),
     months,
     years,
-    overall: {
-      contributions: sumOf(months, (m) => bothOf(m, contributionsOf)),
-      commits: sumOf(months, (m) => bothOf(m, (a) => a.commits)),
-      prs: sumOf(months, (m) => bothOf(m, (a) => a.prs)),
-      issues: sumOf(months, (m) => m.issues),
-      stars,
-      repos: raw.repos.length,
-      privateRepos: privateRepos.length,
-    },
     byVisibility: {
       public: { repos: raw.repos.length - privateRepos.length, stars: stars - privateStars, languages: langsBy.public },
       private: { repos: privateRepos.length, stars: privateStars, languages: langsBy.private },
@@ -237,217 +225,7 @@ function buildColorMap(s) {
   return map;
 }
 
-// ---------------------------------------------------------------- svg pieces
-
-const W = 520;
-const PAD = 24;
-
-function frame(t, h, body, label) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}">
-<title>${esc(label)}</title>
-<style>
-  text { font-family: ${FONT}; }
-  .h { font-size: 18px; font-weight: 700; fill: ${t.text}; }
-  .acc { fill: ${t.accent}; }
-  .sub { font-size: 14px; fill: ${t.muted}; }
-  .val { font-size: 24px; font-weight: 700; fill: ${t.text}; font-variant-numeric: tabular-nums; }
-  .lbl { font-size: 14px; fill: ${t.muted}; letter-spacing: .02em; }
-  .ax { font-size: 13px; fill: ${t.muted}; }
-  .num { font-size: 13px; font-weight: 600; fill: ${t.text}; font-variant-numeric: tabular-nums; }
-  .lg { font-size: 15px; fill: ${t.text}; }
-  .pct { font-size: 15px; fill: ${t.muted}; font-variant-numeric: tabular-nums; }
-</style>
-<rect x="0.5" y="0.5" width="${W - 1}" height="${h - 1}" rx="12" fill="${t.surface}" stroke="${t.border}"/>
-${body}
-</svg>`;
-}
-
-function header(t, title, accentWord, right) {
-  return `<text x="${PAD}" y="38" class="h"><tspan class="acc">${esc(accentWord)}</tspan> ${esc(title)}</text>
-<text x="${W - PAD}" y="38" class="sub" text-anchor="end">${right}</text>`;
-}
-
-function tiles(t, items, y, cols) {
-  const gap = 12;
-  const tw = (W - 2 * PAD - gap * (cols - 1)) / cols;
-  const th = 68;
-  return items
-    .map(([label, value], i) => {
-      const x = PAD + (i % cols) * (tw + gap);
-      const ty = y + Math.floor(i / cols) * (th + gap);
-      return `<g>
-  <rect x="${x}" y="${ty}" width="${tw}" height="${th}" rx="8" fill="${t.tile}" stroke="${t.border}"/>
-  <rect x="${x + 12}" y="${ty + 14}" width="14" height="3" rx="1.5" fill="${t.accent}"/>
-  <text x="${x + 12}" y="${ty + 44}" class="val">${fmt(value)}</text>
-  <text x="${x + 12}" y="${ty + 61}" class="lbl">${esc(label)}</text>
-</g>`;
-    })
-    .join("\n");
-}
-
-// Rounded-top bar anchored to the baseline.
-function bar(x, base, w, h, r = 4) {
-  if (h <= 0) return "";
-  r = Math.min(r, h, w / 2);
-  return `M${x},${base} V${base - h + r} Q${x},${base - h} ${x + r},${base - h} H${x + w - r} Q${x + w},${base - h} ${x + w},${base - h + r} V${base} Z`;
-}
-
-function columnChart(t, values, labels, { top, height, highlight }) {
-  const base = top + height;
-  const slot = (W - 2 * PAD) / values.length;
-  const bw = Math.min(28, slot * 0.6);
-  const max = Math.max(1, ...values);
-  const peak = values.indexOf(Math.max(...values));
-  let out = `<line x1="${PAD}" x2="${W - PAD}" y1="${base + 0.5}" y2="${base + 0.5}" stroke="${t.border}"/>`;
-  values.forEach((v, i) => {
-    const cx = PAD + slot * i + slot / 2;
-    const h = v === null ? 0 : Math.max(v > 0 ? 3 : 0, (v / max) * (height - 18));
-    const color = highlight?.(i) ? t.accent : t.accentSoft;
-    if (h) out += `\n<path d="${bar(cx - bw / 2, base, bw, h)}" fill="${color}"/>`;
-    out += `\n<text x="${cx}" y="${base + 16}" class="ax" text-anchor="middle">${esc(labels[i])}</text>`;
-    if (v && (i === peak || highlight?.(i))) out += `\n<text x="${cx}" y="${base - h - 6}" class="num" text-anchor="middle">${fmt(v)}</text>`;
-  });
-  return out;
-}
-
-// ---------------------------------------------------------------- cards
-
-function overviewCard(t, s) {
-  const o = s.overall;
-  const yrs = [...s.years].reverse();
-  const body = [
-    header(t, "on GitHub", "All-time", `since ${s.since} · ${o.repos} repositories (${o.privateRepos} private)`),
-    tiles(t, [["Contributions", o.contributions], ["Commits", o.commits], ["Pull requests", o.prs], ["Issues", o.issues], ["Stars", o.stars], ["Years active", s.years.length]], 60, 3),
-    `<text x="${PAD}" y="248" class="lbl">Contributions per year</text>`,
-    columnChart(t, yrs.map((y) => y.contributions), yrs.map((y) => String(y.year)), {
-      top: 258, height: 96, highlight: (i) => i === yrs.length - 1,
-    }),
-  ].join("\n");
-  return frame(t, 384, body, `All-time: ${o.contributions} contributions, ${o.commits} commits, ${o.prs} pull requests, ${o.stars} stars`);
-}
-
-// Percentages per language; anything without a color slot (or < 0.5%) folds into "Other".
-// Each entry carries `slot` (its fixed categorical color index) or `other: true`.
-function langBreakdown(langs, colorMap) {
-  const total = Object.values(langs).reduce((a, b) => a + b, 0);
-  const items = Object.entries(langs).map(([name, v]) => ({ name, pct: total ? (v / total) * 100 : 0 }))
-    .sort((a, b) => b.pct - a.pct);
-  const shown = items.filter((l) => l.name in colorMap && l.pct >= 0.5).slice(0, MAX_LANGS)
-    .map((l) => ({ ...l, slot: colorMap[l.name] }));
-  const otherPct = 100 - shown.reduce((s, l) => s + l.pct, 0);
-  if (total && otherPct >= 0.05) shown.push({ name: "Other", pct: otherPct, other: true });
-  return shown.map((l) => ({ ...l, pct: Math.round(l.pct * 10) / 10 }));
-}
-
-function langCard(t, title, accentWord, note, langs, colorMap) {
-  const shown = langBreakdown(langs, colorMap);
-  const color = (l) => (l.other ? t.other : t.series[l.slot]);
-
-  const bw = W - 2 * PAD;
-  let x = PAD;
-  let segs = "";
-  if (!shown.length) segs = `<text x="${PAD}" y="74" class="sub">No code pushed this year.</text>`;
-  shown.forEach((l, i) => {
-    const w = (l.pct / 100) * bw;
-    const gap = i < shown.length - 1 ? 2 : 0;
-    if (w - gap > 0.5) segs += `<rect x="${x.toFixed(2)}" y="62" width="${(w - gap).toFixed(2)}" height="12" fill="${color(l)}"><title>${esc(l.name)} ${l.pct.toFixed(1)}%</title></rect>`;
-    x += w;
-  });
-
-  const rows = Math.ceil(shown.length / 2);
-  const colW = bw / 2;
-  const legend = shown
-    .map((l, i) => {
-      const cx = PAD + Math.floor(i / rows) * (colW + 0);
-      const cy = 108 + (i % rows) * 28;
-      return `<g>
-  <circle cx="${cx + 5}" cy="${cy - 5}" r="6" fill="${color(l)}"/>
-  <text x="${cx + 18}" y="${cy}" class="lg">${esc(l.name)}</text>
-  <text x="${cx + colW - 16}" y="${cy}" class="pct" text-anchor="end">${l.pct.toFixed(1)}%</text>
-</g>`;
-    })
-    .join("\n");
-
-  const h = 108 + rows * 28 + 6;
-  const body = [
-    header(t, title, accentWord, esc(note)),
-    `<defs><clipPath id="bar"><rect x="${PAD}" y="62" width="${bw}" height="12" rx="6"/></clipPath></defs>`,
-    `<g clip-path="url(#bar)">${segs}</g>`,
-    legend,
-  ].join("\n");
-  const label = `${accentWord} ${title}: ` + shown.map((l) => `${l.name} ${l.pct.toFixed(1)}%`).join(", ");
-  return frame(t, Math.max(h, 120), body, label);
-}
-
-// ---------------------------------------------------------------- readme section
-
-function picture(name, alt) {
-  const p = `./assets/generated/${name}`;
-  return `<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="${p}-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="${p}-light.svg">
-  <img alt="${esc(alt)}" src="${p}-light.svg" width="640">
-</picture>`;
-}
-
-function statsSection(s) {
-  return [
-    `<p align="center">`,
-    picture("overview", "All-time GitHub stats"),
-    picture("languages-all", "Most used languages overall"),
-    `</p>`,
-    "",
-    `<p align="center"><a href="${SITE_URL}#stats"><b>📅 See my stats year by year →</b></a><br>`,
-    `<sub>Auto-updated daily · last update ${s.now.toISOString().slice(0, 10)} · includes private contributions</sub></p>`,
-  ].join("\n");
-}
-
-function experienceSection() {
-  const rows = EXPERIENCE.map((e) => `- **${e.role}** · ${e.company}${e.type ? ` (${e.type})` : ""} · <sub>${e.dates.replace("—", "–")}</sub>`);
-  const edu = EDUCATION.map((e) => `- **${e.title}** · ${e.school} · <sub>${e.dates.replace("—", "–")}</sub>`);
-  return [
-    "**💼 Experience**",
-    "",
-    ...rows,
-    "",
-    "**🎓 Education**",
-    "",
-    ...edu,
-    "",
-    `<p align="center"><a href="${SITE_URL}#experience"><b>View full experience in my portfolio →</b></a></p>`,
-  ].join("\n");
-}
-
-// ---------------------------------------------------------------- projects section
-
-// Desktop: loose cards side by side (they wrap to one per row on narrow screens).
-// Mobile (<768px): the first card becomes an auto-playing carousel of all projects and the others collapse to 1px.
-function projectCard(p, i) {
-  const base = "./assets/generated/projects";
-  const mobile = (mode) => (i === 0 ? `${base}/carousel-${mode}.svg` : `${base}/blank.svg`);
-  const pic = `<picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="${mobile("dark")}">
-  <source media="(max-width: 767px)" srcset="${mobile("light")}">
-  <source media="(prefers-color-scheme: dark)" srcset="${base}/card-${p.id}-dark.svg">
-  <img alt="${esc(p.name)} — ${esc(p.description)}" src="${base}/card-${p.id}-light.svg">
-</picture>`;
-  return p.link ? `<a href="${esc(p.link)}">${pic}</a>` : pic;
-}
-
-function projectsSection() {
-  const links = PROJECTS.filter((p) => p.links?.length)
-    .map((p) => `<b>${esc(p.name)}</b> &nbsp;${p.links.map(([l, u]) => `<a href="${esc(u)}">${l}</a>`).join(" · ")}`)
-    .join(" &nbsp;|&nbsp; ");
-  return [`<p align="center">`, PROJECTS.map(projectCard).join("\n"), `</p>`, "", `<p align="center"><sub>${links}</sub></p>`].join("\n");
-}
-
 // ---------------------------------------------------------------- main
-
-function replaceSection(readme, name, content) {
-  const re = new RegExp(`(<!-- ${name}:START -->)[\\s\\S]*?(<!-- ${name}:END -->)`);
-  if (!re.test(readme)) throw new Error(`README.md is missing the <!-- ${name}:START --> / <!-- ${name}:END --> markers.`);
-  return readme.replace(re, (_, a, b) => `${a}\n${content}\n${b}`);
-}
 
 async function writeAll(dir, files) {
   for (const [name, body] of Object.entries(files)) {
@@ -475,7 +253,7 @@ async function writeSiteProfile() {
   const assets = join(SITE, "assets");
   await mkdir(join(assets, "projects"), { recursive: true });
   for (const p of PROJECTS) {
-    if (p.photo !== "incoming") await copyFile(join(OUT, "projects", p.photo), join(assets, "projects", p.photo));
+    if (p.photo !== "incoming") await copyFile(join(ROOT, "assets", "generated", "projects", p.photo), join(assets, "projects", p.photo));
   }
   await mkdir(join(assets, "certificates"), { recursive: true });
   for (const { image } of CERTIFICATIONS) {
@@ -523,21 +301,9 @@ function siteStats(s, colorMap) {
 }
 
 async function main() {
-  const readmePath = join(ROOT, "README.md");
-  let readme = await readFile(readmePath, "utf8");
-
-  // 1. Everything that needs no GitHub data — always regenerated, even if the API call below fails.
-  const fixed = { "projects/incoming.svg": renderIncoming(), "projects/blank.svg": BLANK };
-  for (const [mode, t] of Object.entries(THEMES)) {
-    fixed[`hello-${mode}.svg`] = renderHello(t);
-    for (const [name, svg] of Object.entries(renderProjects(t, ROOT))) fixed[`projects/${name}-${mode}.svg`] = svg;
-  }
-  await writeAll(OUT, fixed);
+  // 1. The profile needs no GitHub data: always written, even if the API call below fails.
   await writeSiteProfile();
-  readme = replaceSection(readme, "PROJECTS", projectsSection());
-  readme = replaceSection(readme, "EXPERIENCE", experienceSection());
-  await writeFile(readmePath, readme);
-  console.log(`Wrote ${Object.keys(fixed).length} static SVGs and site/public/data/profile.*.json.`);
+  console.log("Wrote site/public/data/profile.*.json.");
   if (STATIC_ONLY) return;
 
   // 2. Stats from the GitHub API.
@@ -548,16 +314,8 @@ async function main() {
     raw = await fetchAll();
   }
   const s = summarize(raw);
-  const colorMap = buildColorMap(s);
-  const files = {};
-  for (const [mode, t] of Object.entries(THEMES)) {
-    files[`overview-${mode}.svg`] = overviewCard(t, s);
-    files[`languages-all-${mode}.svg`] = langCard(t, "languages", "Overall", "by code size, all repositories", s.overallLangs, colorMap);
-  }
-  await writeAll(OUT, files);
-  await writeAll(SITE, { "data/stats.json": JSON.stringify(siteStats(s, colorMap)) });
-  await writeFile(readmePath, replaceSection(readme, "STATS", statsSection(s)));
-  console.log(`Wrote ${Object.keys(files).length} stats SVGs and site/public/data/stats.json (${s.years.map((y) => y.year).join(", ")}).`);
+  await writeAll(SITE, { "data/stats.json": JSON.stringify(siteStats(s, buildColorMap(s))) });
+  console.log(`Wrote site/public/data/stats.json (${s.years.map((y) => y.year).join(", ")}).`);
 }
 
 main().catch((e) => {

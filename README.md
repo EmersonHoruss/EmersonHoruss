@@ -1,82 +1,17 @@
-<div align="center">
+<!-- Written by scripts/readme.mjs. Edit scripts/profile-data.mjs instead. -->
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/hello-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/generated/hello-light.svg">
-  <img alt="Hi, I'm Emerson Perales — Full Stack Developer · Software Engineer · AI-powered Development" src="./assets/generated/hello-light.svg" width="100%">
-</picture>
+<p align="center"><a
+  href="https://emersonhoruss.github.io/EmersonHoruss/"><picture><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/readme/cover-phone-dark.svg"><source media="(max-width: 767px)" srcset="./assets/readme/cover-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/cover-wide-dark.svg"><img alt="Emerson Perales. Full Stack Developer, Software Engineer, AI-powered Development. Real problems. Smart products." src="./assets/readme/cover-wide-light.svg" width="100%"></picture></a></p>
 
-[![Portfolio](https://img.shields.io/badge/🌐_View_my_portfolio-22D3EE?style=for-the-badge&logoColor=black)](https://emersonhoruss.github.io/EmersonHoruss/)
-[![Download CV](https://img.shields.io/badge/Download_CV-0D1117?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://github.com/EmersonHoruss/EmersonHoruss/raw/main/assets/cv/CV_David_Perales_FullStack_EN.pdf)
+<p align="center"><a
+  href="https://emersonhoruss.github.io/EmersonHoruss/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/portfolio-dark.svg"><img alt="My portfolio" src="./assets/readme/portfolio-light.svg"></picture></a><a
+  href="https://github.com/EmersonHoruss/EmersonHoruss/raw/main/assets/cv/CV_David_Perales_FullStack_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/cv-dark.svg"><img alt="Download CV" src="./assets/readme/cv-light.svg"></picture></a><a
+  href="https://www.linkedin.com/in/david-emerson-perales-villanueva-7267231b5/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/linkedin-dark.svg"><img alt="LinkedIn" src="./assets/readme/linkedin-light.svg"></picture></a><a
+  href="https://www.youtube.com/@emerson-Labs"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/youtube-dark.svg"><img alt="YouTube" src="./assets/readme/youtube-light.svg"></picture></a><a
+  href="mailto:peralesvillanuevaemerson@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/email-dark.svg"><img alt="Email" src="./assets/readme/email-light.svg"></picture></a></p>
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/david-emerson-perales-villanueva-7267231b5/)
-[![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@emerson-Labs)
-[![Email](https://img.shields.io/badge/Email-0E7490?style=for-the-badge&logo=gmail&logoColor=white)](mailto:peralesvillanuevaemerson@gmail.com)
+<h3 align="center">I build web products end to end, and I put AI where it saves people work.</h3>
 
-</div>
+<p align="center">Full Stack Developer with 4 years of experience.<br>I have built software for health, logistics and retail, from the database to the screen people use.</p>
 
-**Full Stack Developer** with 4 years of experience building web and mobile apps with React, Angular, NestJS and C#. Computer Science and Informatics Engineer, currently integrating **AI** into how I build software (with tools like **Claude Code**).
-
-## 🚀 Featured projects
-
-<!-- PROJECTS:START -->
-<p align="center">
-<a href="https://www.youtube.com/watch?v=HrXlCTno6TA&amp;t=16s"><picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/generated/projects/carousel-dark.svg">
-  <source media="(max-width: 767px)" srcset="./assets/generated/projects/carousel-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/projects/card-codead-dark.svg">
-  <img alt="CODEAD — An entity modeling language that generates Spring Boot backends with CRUD operations and advanced query construction." src="./assets/generated/projects/card-codead-light.svg">
-</picture></a>
-<picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/generated/projects/blank.svg">
-  <source media="(max-width: 767px)" srcset="./assets/generated/projects/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/projects/card-adysa-dark.svg">
-  <img alt="ADYSA — Multi-branch sales and stock system with real-time sync and offline mode. Ships as a PWA and an Android app." src="./assets/generated/projects/card-adysa-light.svg">
-</picture>
-<a href="https://github.com/EmersonHoruss/erp"><picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/generated/projects/blank.svg">
-  <source media="(max-width: 767px)" srcset="./assets/generated/projects/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/projects/card-corex-dark.svg">
-  <img alt="COREX ERP — ERP for a clothing retail business: inventory, sales, products and store operations." src="./assets/generated/projects/card-corex-light.svg">
-</picture></a>
-<picture>
-  <source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="./assets/generated/projects/blank.svg">
-  <source media="(max-width: 767px)" srcset="./assets/generated/projects/blank.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/projects/card-agent-dark.svg">
-  <img alt="AI AGENT — An agent that invites each worker back for the next campaign, based on their experience and availability." src="./assets/generated/projects/card-agent-light.svg">
-</picture>
-</p>
-
-<p align="center"><sub><b>CODEAD</b> &nbsp;<a href="https://www.youtube.com/watch?v=HrXlCTno6TA&amp;t=16s">▶️ Demo</a> · <a href="https://github.com/EmersonHoruss/CODEAD-backend">⚙️ Backend</a> · <a href="https://github.com/EmersonHoruss/editor-with-web-pack">🖥️ Frontend</a> · <a href="https://github.com/EmersonHoruss/CODEAD-user-manual">📘 User manual</a> &nbsp;|&nbsp; <b>COREX ERP</b> &nbsp;<a href="https://github.com/EmersonHoruss/erp">📦 Repository</a></sub></p>
-<!-- PROJECTS:END -->
-
-## 📊 GitHub stats
-
-<!-- STATS:START -->
-<sub>Stats are being generated by the GitHub Action…</sub>
-<!-- STATS:END -->
-
-## 👨‍💻 Career
-
-<!-- EXPERIENCE:START -->
-**💼 Experience**
-
-- **Full Stack Developer** · Adysa (Freelance) · <sub>Oct 2026 – Present</sub>
-- **Full Stack Developer** · Latidos Care · <sub>Oct 2025 – Sep 2026</sub>
-- **Backend Developer** · Neele-Vat Peru · <sub>Sep 2024 – Sep 2025</sub>
-- **Full Stack Developer** · Central Time Developers · <sub>Dec 2022 – Jun 2024</sub>
-- **Frontend Web Instructor & earlier roles** · CETI · Invian International · UNPRG Graduate School · <sub>2021 – 2023</sub>
-
-**🎓 Education**
-
-- **Master's in Artificial Intelligence** · Universidad César Vallejo · <sub>2026 – Present</sub>
-- **Computer and Informatics Engineering** · Universidad Nacional Pedro Ruiz Gallo · <sub>Graduated 2023</sub>
-
-<p align="center"><a href="https://emersonhoruss.github.io/EmersonHoruss/#experience"><b>View full experience in my portfolio →</b></a></p>
-<!-- EXPERIENCE:END -->
-
-<div align="center">
-
-![Profile views](https://komarev.com/ghpvc/?username=EmersonHoruss&color=0e7490&style=flat-square&label=PROFILE+VIEWS)
-
-</div>
+<p align="center">I'm studying a master's in Artificial Intelligence, and Claude Code is part of how I work every day.</p>

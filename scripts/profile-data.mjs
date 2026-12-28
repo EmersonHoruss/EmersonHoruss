@@ -1,5 +1,5 @@
 // Everything hand-written about the profile lives here, in English; translations/ has the other languages.
-// Edit and re-run `node scripts/generate.mjs`.
+// Edit and re-run `node scripts/generate.mjs` (site) and `node scripts/readme.mjs` (README).
 
 export const NAME = "Emerson Perales";
 export const FULL_NAME = "David Emerson Perales Villanueva";
