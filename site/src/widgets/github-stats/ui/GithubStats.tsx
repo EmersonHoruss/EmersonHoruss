@@ -15,7 +15,7 @@ function Snapshot({ stats, available }: { stats: Stats; available: MonthRange })
     <>
       <div className={classes.layout}>
         <Overview stats={stats} />
-        <div>
+        <div className={classes.column}>
           <PeriodSelector presets={presets} period={period} available={available} onPreset={selectPreset} onRange={selectRange} />
           <PeriodView report={reportFor(stats, period)} periodKey={period.key} />
         </div>

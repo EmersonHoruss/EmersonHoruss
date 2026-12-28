@@ -37,6 +37,30 @@
   margin-right: 10px;
 }
 
+/* Fills the card when it is taller than its content: the table rows share the extra space. */
+.breakdown {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.breakdownTable {
+  display: grid;
+  flex: 1 0 auto;
+}
+
+/* Grows with its card; the chart is taken out of the flow so it never holds the card open. */
+.chart {
+  position: relative;
+  flex: 1;
+  min-height: 230px;
+
+  & > * {
+    position: absolute;
+    inset: 0;
+  }
+}
+
 .key {
   display: inline-flex;
   align-items: center;

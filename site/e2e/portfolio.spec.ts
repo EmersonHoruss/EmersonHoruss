@@ -74,6 +74,18 @@ test("period list offers shortcuts and every year; long periods are drawn per ye
   expect(await page.getByTestId("stats-overview").innerText()).toBe(overview); // the overview never changes
 });
 
+test("overview and period columns always end at the same height", async ({ page }) => {
+  const gap = () => page.evaluate(() => {
+    const bottom = (id: string) => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().bottom;
+    return Math.abs(bottom("stats-overview") - bottom("period-view"));
+  });
+  for (const name of ["2022", "All time", "Last 12 months"]) {
+    await page.getByRole("combobox", { name: "Period" }).click();
+    await page.getByRole("option", { name, exact: true }).click();
+    await expect.poll(gap).toBeLessThanOrEqual(1);
+  }
+});
+
 test("any range of months can be picked in the calendar", async ({ page }) => {
   await page.getByRole("button", { name: "Date range" }).click();
   const month = (name: string) => page.getByRole("dialog").getByRole("button", { name, exact: true });

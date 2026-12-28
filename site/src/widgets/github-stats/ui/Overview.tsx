@@ -16,7 +16,7 @@ export function Overview({ stats }: { stats: Stats }) {
     { label: "Stars", public: overall.public.stars, private: overall.private.stars },
   ];
   return (
-    <Card component="aside" aria-label="All-time stats" data-testid="stats-overview">
+    <Card component="aside" className={classes.column} aria-label="All-time stats" data-testid="stats-overview">
       <Text component="h3" fz={17} fw={700} m={0} mb={10}>All time</Text>
       <Text className={classes.total}>{formatNumber(totals.public.contributions + totals.private.contributions)}</Text>
       <Text c="var(--app-muted)" mb={14}>contributions in {overall.years} {overall.years === 1 ? "year" : "years"}</Text>

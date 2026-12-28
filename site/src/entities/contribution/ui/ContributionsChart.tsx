@@ -46,26 +46,28 @@ function ChartTooltip({ payload }: { payload?: readonly { payload: ChartPoint }[
 /** Contributions split into public and private work; every column opens a tooltip with the detail. */
 export function ContributionsChart({ data }: { data: ChartPoint[] }) {
   return (
-    <BarChart
-      h={230}
-      data={data}
-      dataKey="label"
-      type="stacked"
-      series={VISIBILITIES.map((v) => ({ name: `${v}.contributions`, label: VISIBILITY_LABEL[v], color: VISIBILITY_COLOR[v] }))}
-      valueFormatter={formatNumber}
-      gridAxis="x"
-      strokeDasharray="3 3"
-      tickLine="none"
-      maxBarWidth={30}
-      barProps={{ stroke: "var(--app-surface)", strokeWidth: 1 }}
-      tooltipAnimationDuration={150}
-      tooltipProps={{
-        content: ({ payload }) => <ChartTooltip payload={payload as readonly { payload: ChartPoint }[]} />,
-        allowEscapeViewBox: { x: false, y: true },
-        wrapperStyle: { zIndex: 5 },
-      }}
-      yAxisProps={{ width: 40, allowDecimals: false }}
-      aria-label="Contributions chart"
-    />
+    <div className={classes.chart}>
+      <BarChart
+        h="100%"
+        data={data}
+        dataKey="label"
+        type="stacked"
+        series={VISIBILITIES.map((v) => ({ name: `${v}.contributions`, label: VISIBILITY_LABEL[v], color: VISIBILITY_COLOR[v] }))}
+        valueFormatter={formatNumber}
+        gridAxis="x"
+        strokeDasharray="3 3"
+        tickLine="none"
+        maxBarWidth={30}
+        barProps={{ stroke: "var(--app-surface)", strokeWidth: 1 }}
+        tooltipAnimationDuration={150}
+        tooltipProps={{
+          content: ({ payload }) => <ChartTooltip payload={payload as readonly { payload: ChartPoint }[]} />,
+          allowEscapeViewBox: { x: false, y: true },
+          wrapperStyle: { zIndex: 5 },
+        }}
+        yAxisProps={{ width: 40, allowDecimals: false }}
+        aria-label="Contributions chart"
+      />
+    </div>
   );
 }

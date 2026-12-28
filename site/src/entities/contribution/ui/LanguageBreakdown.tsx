@@ -9,7 +9,7 @@ import classes from "./Stats.module.css";
 export function LanguageBreakdown({ languages }: { languages: LanguageRow[] }) {
   if (!languages.length) return <Text c="var(--app-muted)">No code pushed in this period.</Text>;
   return (
-    <>
+    <div className={classes.breakdown}>
       {VISIBILITIES.map((v) => {
         const used = languages.filter((l) => l[v] > 0);
         return (
@@ -27,22 +27,24 @@ export function LanguageBreakdown({ languages }: { languages: LanguageRow[] }) {
           </div>
         );
       })}
-      <table className={classes.table}>
-        <thead>
-          <tr>
-            <th />
-            {VISIBILITIES.map((v) => <th key={v} scope="col">{VISIBILITY_LABEL[v]}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {languages.map((l) => (
-            <tr key={l.name} data-testid="language-legend-item">
-              <th scope="row"><span className={classes.swatch} style={{ background: languageColor(l.slot) }} />{l.name}</th>
-              {VISIBILITIES.map((v) => <td key={v}>{l[v] > 0 ? formatPercent(l[v]) : "—"}</td>)}
+      <div className={classes.breakdownTable}>
+        <table className={classes.table}>
+          <thead>
+            <tr>
+              <th />
+              {VISIBILITIES.map((v) => <th key={v} scope="col">{VISIBILITY_LABEL[v]}</th>)}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </>
+          </thead>
+          <tbody>
+            {languages.map((l) => (
+              <tr key={l.name} data-testid="language-legend-item">
+                <th scope="row"><span className={classes.swatch} style={{ background: languageColor(l.slot) }} />{l.name}</th>
+                {VISIBILITIES.map((v) => <td key={v}>{l[v] > 0 ? formatPercent(l[v]) : "—"}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
