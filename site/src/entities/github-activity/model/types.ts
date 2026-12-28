@@ -8,6 +8,4 @@ export interface GithubActivity {
   forks: number;
   /** Most recently pushed public repository. */
   lastPush: { repo: string; url: string; at: string } | null;
-  /** When this data was fetched (ISO). */
-  fetchedAt: string;
 }

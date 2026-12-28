@@ -52,7 +52,16 @@ test("shows the language breakdown and report", async ({ page }) => {
   expect(await report.locator("tbody tr").count()).toBeGreaterThan(1);
 });
 
-test("live panel shows real-time numbers from the GitHub API (forks excluded)", async ({ page }) => {
+test("live panel counts private repositories using the daily totals", async ({ page }) => {
+  const live = page.getByTestId("live-activity");
+  await expect(live.getByTestId("stat-tile").filter({ hasText: "Repositories" })).toContainText("3 public · 1 private");
+  await expect(live.getByTestId("stat-tile").filter({ hasText: "Stars" })).toContainText("6");
+  await expect(live.getByRole("link", { name: "erp" })).toHaveAttribute("href", /EmersonHoruss\/erp/);
+});
+
+test("live panel falls back to public numbers without daily totals (forks excluded)", async ({ page }) => {
+  await page.route("**/data/stats.json", (route) => route.fulfill({ status: 404 }));
+  await page.reload();
   const live = page.getByTestId("live-activity");
   await expect(live.getByText("42")).toBeVisible(); // public repos
   await expect(live.getByText("8", { exact: true })).toBeVisible(); // stars: 5 + 3, fork ignored

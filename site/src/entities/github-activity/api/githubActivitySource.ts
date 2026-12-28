@@ -50,6 +50,5 @@ export function toActivity(u: UserDto, repos: RepoDto[]): GithubActivity {
     stars: own.reduce((s, r) => s + r.stargazers_count, 0),
     forks: own.reduce((s, r) => s + r.forks_count, 0),
     lastPush: latest ? { repo: latest.name, url: latest.html_url, at: latest.pushed_at } : null,
-    fetchedAt: new Date().toISOString(),
   };
 }

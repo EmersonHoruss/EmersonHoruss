@@ -1,12 +1,21 @@
 import { Anchor, Card, Group, Skeleton, SimpleGrid, Text } from "@mantine/core";
 import { LiveBadge, useGithubActivity } from "@/entities/github-activity";
-import { StatTiles } from "@/entities/contribution";
+import { StatTiles, type Stats } from "@/entities/contribution";
 import { GITHUB_USER } from "@/shared/config";
 import { relativeTime } from "@/shared/lib";
 
-/** Real-time public numbers straight from the GitHub API, refreshed every few minutes. */
-export function LiveActivityPanel() {
-  const state = useGithubActivity(GITHUB_USER);
+interface LiveActivityPanelProps {
+  /** Daily totals. The browser cannot see private repositories, so repos and stars come from here when available. */
+  overall?: Stats["overall"];
+  /** True while the daily totals load, so the numbers do not jump once they arrive. */
+  pending?: boolean;
+}
+
+/** Followers, forks and last push straight from the GitHub API; repos and stars include private ones. */
+export function LiveActivityPanel({ overall, pending = false }: LiveActivityPanelProps) {
+  const activity = useGithubActivity(GITHUB_USER);
+  const state = pending && activity.status === "success" ? ({ status: "loading" } as const) : activity;
+  const privateRepos = overall?.privateRepos ?? 0;
 
   return (
     <Card mb={28} data-testid="live-activity">
@@ -16,7 +25,7 @@ export function LiveActivityPanel() {
           <LiveBadge />
         </Group>
         <Text fz={13} c="var(--app-muted)">
-          {state.status === "success" ? `public data · updated ${relativeTime(state.data.fetchedAt)}` : "public data"}
+          {privateRepos > 0 ? "public and private repos" : "public data"}
         </Text>
       </Group>
 
@@ -35,10 +44,12 @@ export function LiveActivityPanel() {
       {state.status === "success" && (
         <>
           <StatTiles
-            label="Live public stats"
+            label="Current GitHub stats"
             tiles={[
-              { label: "Public repos", value: state.data.publicRepos },
-              { label: "Stars", value: state.data.stars },
+              overall && privateRepos > 0
+                ? { label: "Repositories", value: overall.repos, hint: `${overall.repos - privateRepos} public · ${privateRepos} private` }
+                : { label: "Public repos", value: state.data.publicRepos },
+              { label: "Stars", value: overall?.stars ?? state.data.stars },
               { label: "Followers", value: state.data.followers },
               { label: "Forks", value: state.data.forks },
             ]}

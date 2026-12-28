@@ -37,7 +37,10 @@ export function GithubStats() {
 
   return (
     <Section id="stats" title="GitHub stats" subtitle={subtitle}>
-      <LiveActivityPanel />
+      <LiveActivityPanel
+        overall={state.status === "success" ? state.data?.overall : undefined}
+        pending={state.status === "loading"}
+      />
       {state.status === "loading" && <Skeleton h={320} radius="lg" />}
       {state.status === "success" && state.data && <Snapshot stats={state.data} />}
       {(state.status === "error" || (state.status === "success" && !state.data)) && (
