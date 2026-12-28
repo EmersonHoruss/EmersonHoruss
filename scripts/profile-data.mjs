@@ -315,4 +315,13 @@ export const CERTIFICATIONS = [
     image: "english-speaking.jpg",
     url: "https://app.smalltalk2.me/cert/59e444ef",
   },
+  {
+    title: "Foundational C# with Microsoft",
+    issuer: "freeCodeCamp and Microsoft",
+    kind: "Certification",
+    facts: ["May 2025", "Exam passed"],
+    image: "foundational-csharp.jpg",
+    icon: "C#",
+    url: "https://www.freecodecamp.org/certification/fcc4512268f-1f08-41f6-b398-373a8c8dc869/foundational-c-sharp-with-microsoft",
+  },
 ];
