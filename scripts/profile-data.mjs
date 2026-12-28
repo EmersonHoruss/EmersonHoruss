@@ -275,13 +275,17 @@ export const EDUCATION = [
   },
 ];
 
-// `icon`: a name from site/src/shared/ui/techIcons.ts; without it, a generic one is shown.
+// The first ones are always visible: put the most important first.
+// `facts`: date, hours, grade… whatever the certificate says.
+// `image`: a file in assets/certificates/; without it, the `icon` is shown (a name from site/src/shared/ui/techIcons.ts).
 // `url`: where the certificate can be verified; with it, the title becomes a link.
 export const CERTIFICATIONS = [
   {
     title: "AZ-900 Azure Fundamentals",
     issuer: "Microsoft",
     kind: "Certification",
+    facts: ["Sep 2024", "Active"],
+    image: "azure-fundamentals.jpg",
     icon: "Azure",
     url: "https://learn.microsoft.com/en-us/users/davidemersonperalesvillanueva-2904/credentials/d9bd5bf2d5f07f85",
   },
@@ -289,6 +293,8 @@ export const CERTIFICATIONS = [
     title: "Full Stack Open",
     issuer: "University of Helsinki",
     kind: "Course",
+    facts: ["5 ECTS credits", "Grade 4"],
+    image: "full-stack-open.jpg",
     icon: "Full stack",
     url: "https://studies.cs.helsinki.fi/stats/api/certificate/fullstackopen/en/5473826c23b8e30f855dfb71432672e8",
   },
@@ -296,6 +302,8 @@ export const CERTIFICATIONS = [
     title: "Oracle Next Education",
     issuer: "Oracle and Alura",
     kind: "Course",
+    facts: ["Oct 2023", "331 hours", "6 programs"],
+    image: "oracle-next-education.jpg",
     icon: "Oracle",
     url: "https://cursos.alura.com.br/program/certificate/6948676d-fb0e-11f1-a434-020017004323?lang=en",
   },

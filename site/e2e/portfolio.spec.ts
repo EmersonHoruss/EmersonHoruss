@@ -199,20 +199,54 @@ test("about me says how far Peru is from New York, daylight saving included", as
   await expect(about.getByRole("list")).toHaveCount(4); // every technology group is still there
 });
 
-test("education lists every certificate, and hides the rest behind a button when there are many", async ({ page }) => {
+test("a certificate opens in large from its image; only the link goes to the original", async ({ page }) => {
   const certificates = page.getByTestId("certificate");
   await expect(certificates).toHaveCount(3);
-  await expect(page.locator("#education").getByRole("button")).toHaveCount(0);
+  await expect(certificates.nth(2)).toContainText("331 hours");
+  await expect(certificates.nth(2).getByRole("link")).toHaveAttribute("href", /alura\.com/);
+  await expect(certificates.nth(2).getByRole("link")).toHaveText(/^Verify/);
 
-  await page.unrouteAll({ behavior: "ignoreErrors" });
-  await mockData(page, { certificationCount: 9 });
-  await page.reload();
-  await expect(certificates).toHaveCount(6);
-  await expect(certificates.first().getByRole("link", { name: /Certificate 1/ })).toHaveAttribute("href", "https://example.com/verify");
-  await page.getByRole("button", { name: "Show all 9" }).click();
-  await expect(certificates).toHaveCount(9);
-  await page.getByRole("button", { name: "Show fewer" }).click();
-  await expect(certificates).toHaveCount(6);
+  const dialog = page.getByRole("dialog");
+  await certificates.first().getByText("AZ-900 Azure Fundamentals").click();
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole("button", { name: "Open image: AZ-900" }).click();
+  await expect(dialog).toContainText("AZ-900 Azure Fundamentals");
+  await expect(dialog).toContainText("1 of 3");
+  await expect(dialog.getByRole("button", { name: "See all certificates" })).toHaveCount(0); // the page already shows them
+  for (const name of ["Full Stack Open", "Oracle Next Education"]) {
+    await dialog.getByRole("button", { name: "Next" }).click();
+    await expect(dialog.getByRole("heading", { name })).toBeVisible();
+    await expect.poll(() => dialog.locator("img").evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(dialog.getByRole("button", { name: "Next" })).toBeDisabled();
+  await expect(dialog.getByRole("link", { name: /Verify certificate/ })).toHaveAttribute("href", /alura\.com/);
+});
+
+test("the list has four places; with more certificates, the fourth one shows all of them", async ({ page }) => {
+  const certificates = page.locator("#education").getByTestId("certificate");
+  const button = page.getByRole("button", { name: "Show all" });
+  for (const { count, visible, more } of [{ count: 4, visible: 4 }, { count: 5, visible: 3, more: "+2" }, { count: 9, visible: 3, more: "+6" }]) {
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await mockData(page, { certificationCount: count });
+    await page.reload();
+    await expect(certificates).toHaveCount(visible);
+    await expect(page.locator("#education").getByTestId("certificate-image")).toHaveCount(4);
+    await expect(page.getByTestId("certificate-count")).toHaveText(String(count));
+    const raised = await page.getByTestId("certificate-count").evaluate((e) => e.getBoundingClientRect().top < e.parentElement!.getBoundingClientRect().top);
+    expect(raised, "count beside the title, slightly above").toBe(true);
+    await expect(button).toHaveCount(more ? 1 : 0);
+    if (more) await expect(button).toContainText(more);
+  }
+  await button.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByTestId("certificate")).toHaveCount(9);
+  await dialog.getByRole("button", { name: "Open image: Certificate 8" }).click();
+  await expect(dialog).toContainText("8 of 9");
+  await dialog.getByRole("button", { name: "See all certificates" }).click();
+  await expect(dialog.getByTestId("certificate")).toHaveCount(9);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
 });
 
 test("contact links are icons that reveal their value on hover", async ({ page }) => {
@@ -273,4 +307,29 @@ test("career map walks through the jobs with bars and buttons", async ({ page })
   await page.getByTestId("job-card").getByRole("button", { name: "Later" }).click();
   await expect(job).toContainText("Adysa");
   await expect(page.getByTestId("job-card").getByRole("button", { name: "Later" })).toBeDisabled();
+});
+
+test("every window looks the same", async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await mockData(page, { certificationCount: 9 });
+  await page.reload();
+  const looks = new Set<string>();
+  for (const name of ["Architecture", "Show all", "Open image: Certificate 1"]) {
+    await page.getByRole("button", { name }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    looks.add(await dialog.evaluate((e) => {
+      const look = (el: Element, ...props: string[]) => props.map((p) => getComputedStyle(el).getPropertyValue(p));
+      return JSON.stringify([
+        (e as HTMLElement).offsetWidth,
+        look(e, "background-color", "border-radius"),
+        look(e.querySelector("header")!, "background-color", "padding"),
+        look(e.querySelector("h2")!, "color", "font-size", "font-weight"),
+        look(e.querySelector("header + div")!, "padding"),
+      ]);
+    }));
+    await page.getByRole("button", { name: "Close window" }).click();
+    await expect(dialog).toBeHidden();
+  }
+  expect([...looks]).toHaveLength(1);
 });

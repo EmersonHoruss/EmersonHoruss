@@ -108,7 +108,11 @@ export interface Certification {
   title: string;
   issuer: string;
   kind: "Certification" | "Course";
-  /** Name of a technology icon. */
+  /** Short facts from the certificate: date, hours, grade… */
+  facts?: string[];
+  /** Path relative to the site root, e.g. "assets/certificates/azure-fundamentals.jpg". */
+  image?: string;
+  /** Name of a technology icon, shown when there is no image. */
   icon?: string;
   /** Page where the certificate can be verified. */
   url?: string;

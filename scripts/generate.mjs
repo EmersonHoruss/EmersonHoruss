@@ -475,6 +475,10 @@ async function writeSiteProfile() {
   for (const p of PROJECTS) {
     if (p.photo !== "incoming") await copyFile(join(OUT, "projects", p.photo), join(assets, "projects", p.photo));
   }
+  await mkdir(join(assets, "certificates"), { recursive: true });
+  for (const { image } of CERTIFICATIONS) {
+    if (image) await copyFile(join(ROOT, "assets", "certificates", image), join(assets, "certificates", image));
+  }
   await writeFile(join(assets, "projects", "incoming.svg"), renderIncoming());
   await copyFile(join(ROOT, CV_FILE), join(assets, basename(CV_FILE)));
   const privateRepos = await findPrivateRepos(PROJECTS.flatMap((p) => (p.links ?? []).map(([, url]) => url)));
@@ -487,7 +491,8 @@ async function writeSiteProfile() {
       photo: `assets/projects/${p.photo === "incoming" ? "incoming.svg" : p.photo}`,
       privateLinks: (p.links ?? []).map(([, url]) => url).filter((url) => privateRepos.includes(url)),
     })),
-    experience: EXPERIENCE, education: EDUCATION, certifications: CERTIFICATIONS,
+    experience: EXPERIENCE, education: EDUCATION,
+    certifications: CERTIFICATIONS.map((c) => ({ ...c, ...(c.image && { image: `assets/certificates/${c.image}` }) })),
   };
   await writeAll(SITE, { "data/profile.json": JSON.stringify(profile, null, 2) });
 }

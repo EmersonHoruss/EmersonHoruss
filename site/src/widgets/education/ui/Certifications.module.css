@@ -1,0 +1,62 @@
+.layout {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 44px;
+  align-items: center;
+
+  @media (max-width: $mantine-breakpoint-md) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 8px;
+  }
+}
+
+/* Papers on a table: the first one is in front, at the bottom left; each one behind goes up and right. */
+.pile {
+  --paper: 290px;
+  --step: 35px;
+
+  position: relative;
+  height: calc(var(--paper) / 1.42 + var(--step) * (var(--papers) - 1) + 24px);
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    --paper: 222px;
+    --step: 27px;
+  }
+}
+
+.paper {
+  position: absolute;
+  top: calc(var(--step) * (var(--papers) - 1 - var(--i)) + 8px);
+  left: calc(var(--step) * var(--i));
+  z-index: calc(10 - var(--i));
+  width: var(--paper);
+  box-shadow: 0 8px 24px rgb(20 24 58 / 0.18);
+  transform: rotate(calc(-4deg + 5deg * var(--i)));
+  transition: transform 0.2s, border-color 0.2s;
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-12px) rotate(0);
+    }
+  }
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+  }
+}
+
+.more {
+  margin-right: 6px;
+  color: var(--app-accent);
+}

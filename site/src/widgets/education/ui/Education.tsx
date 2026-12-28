@@ -22,7 +22,9 @@ export function Education({ schools, certifications }: { schools: School[]; cert
           ))}
           {certifications.length > 0 && (
             <div className={classes.certifications}>
-              <Text component="h3" fz={15} fw={400} c="var(--app-muted)" m={0}>Certifications and courses</Text>
+              <Text component="h3" fz={15} fw={400} c="var(--app-muted)" m={0} className={classes.listTitle}>
+                Certifications and courses <span className={classes.count} data-testid="certificate-count">{certifications.length}</span>
+              </Text>
               <Certifications items={certifications} />
             </div>
           )}

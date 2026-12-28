@@ -47,3 +47,17 @@ test("opening or reloading a section link lands on that section", async ({ page 
 });
 
 test("career map keeps its size on the phone", async ({ page }) => expectSteadyCareer(page));
+
+test("the window with all the certificates fits the phone", async ({ page }) => {
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await mockData(page, { certificationCount: 9 });
+  await page.reload();
+  await page.getByRole("button", { name: "Show all" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByTestId("certificate")).toHaveCount(9);
+  const box = await dialog.boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await dialog.getByTestId("certificate").last().scrollIntoViewIfNeeded();
+  await expect(dialog.getByTestId("certificate").last()).toBeInViewport();
+});

@@ -1,7 +1,7 @@
-import { Modal, Text } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { Fragment } from "react";
 import type { Project } from "@/entities/profile";
-import { TechList } from "@/shared/ui";
+import { TechList, Window } from "@/shared/ui";
 import classes from "./ArchitectureModal.module.css";
 
 interface ArchitectureModalProps {
@@ -13,16 +13,7 @@ interface ArchitectureModalProps {
 /** The project's architecture in a large window: side by side on desktop, top to bottom on phones. */
 export function ArchitectureModal({ project, opened, onClose }: ArchitectureModalProps) {
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      size={1040}
-      radius="lg"
-      centered
-      title={<><Text span fz={15} c="var(--app-muted)" display="block">Architecture</Text>{project.name}</>}
-      closeButtonProps={{ "aria-label": "Close architecture", size: "lg" }}
-      classNames={{ content: classes.content, header: classes.header, title: classes.title }}
-    >
+    <Window opened={opened} onClose={onClose} label="Architecture" title={project.name}>
       <div className={classes.diagram}>
         {project.architecture?.map((part) => (
           <Fragment key={part.title}>
@@ -35,6 +26,6 @@ export function ArchitectureModal({ project, opened, onClose }: ArchitectureModa
           </Fragment>
         ))}
       </div>
-    </Modal>
+    </Window>
   );
 }

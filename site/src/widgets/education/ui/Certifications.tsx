@@ -1,38 +1,52 @@
-import { Anchor, Button } from "@mantine/core";
-import { IconCertificate } from "@tabler/icons-react";
-import { useState } from "react";
+import { Button } from "@mantine/core";
+import { useState, type CSSProperties } from "react";
 import type { Certification } from "@/entities/profile";
-import { techIcon } from "@/shared/ui";
-import classes from "./Education.module.css";
+import { CertificateImage } from "./CertificateImage";
+import { CertificateText, VerifyLink } from "./CertificateText";
+import { CertificateWindow, type CertificateView } from "./CertificateWindow";
+import classes from "./Certifications.module.css";
 
-/** With more than these, the rest waits behind a button. */
-const VISIBLE = 6;
+const PLACES = 4;
 
-function CertificationIcon({ name }: { name?: string }) {
-  const found = name ? techIcon(name) : undefined;
-  return found ? <found.icon color={found.color} aria-hidden /> : <IconCertificate size={24} aria-hidden />;
-}
-
+/**
+ * A pile of certificates beside the list of their names. The list has four places: with more
+ * certificates, the fourth one is the button that shows all of them.
+ */
 export function Certifications({ items }: { items: Certification[] }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [view, setView] = useState<CertificateView>("all");
+  const pile = items.slice(0, PLACES);
+  const listed = items.length > PLACES ? items.slice(0, PLACES - 1) : items;
+  const hidden = items.length - listed.length;
+
+  const open = (next: CertificateView) => {
+    setView(next);
+    setOpened(true);
+  };
+
   return (
-    <div>
-      <ul className={classes.grid} aria-label="Certifications and courses">
-        {(isOpen ? items : items.slice(0, VISIBLE)).map(({ title, issuer, kind, icon, url }) => (
-          <li key={title} data-testid="certificate">
-            <span className={classes.icon}><CertificationIcon name={icon} /></span>
-            <span>
-              {url ? <Anchor href={url} target="_blank" rel="noopener noreferrer" className={classes.name}>{title} ↗</Anchor> : <b className={classes.name}>{title}</b>}
-              <small>{issuer} · {kind}</small>
-            </span>
+    <div className={classes.layout}>
+      <div className={classes.pile} style={{ "--papers": pile.length } as CSSProperties}>
+        {pile.map((c, i) => (
+          <CertificateImage key={c.title} certification={c} onOpen={() => open(i)} className={classes.paper} style={{ "--i": i } as CSSProperties} />
+        ))}
+      </div>
+      <ul className={classes.list} aria-label="Certifications and courses">
+        {listed.map((c) => (
+          <li key={c.title} data-testid="certificate">
+            <CertificateText certification={c} />
+            <VerifyLink certification={c} />
           </li>
         ))}
+        {hidden > 0 && (
+          <li>
+            <Button variant="default" radius="md" aria-haspopup="dialog" onClick={() => open("all")}>
+              <span className={classes.more}>+{hidden}</span>Show all
+            </Button>
+          </li>
+        )}
       </ul>
-      {items.length > VISIBLE && (
-        <Button variant="default" radius="md" mt={18} aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
-          {isOpen ? "Show fewer" : `Show all ${items.length}`}
-        </Button>
-      )}
+      <CertificateWindow items={items} view={view} opened={opened} hasMore={hidden > 0} onView={setView} onClose={() => setOpened(false)} />
     </div>
   );
 }

@@ -1,0 +1,65 @@
+.button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.42;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-surface);
+  cursor: zoom-in;
+
+  &:focus-visible {
+    outline: 3px solid var(--app-accent);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--app-accent);
+    }
+  }
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--app-surface);
+  color: var(--app-accent);
+  font-size: 54px;
+}
+
+/* Hint that the picture opens; always there on touch screens, which have no hover. */
+.zoom {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #14183a;
+  color: #fff;
+
+  @media (hover: hover) {
+    opacity: 0;
+    transition: opacity 0.15s;
+
+    .button:hover > &,
+    .button:focus-visible > & {
+      opacity: 1;
+    }
+  }
+}

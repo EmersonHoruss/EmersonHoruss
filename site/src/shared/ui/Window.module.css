@@ -1,0 +1,38 @@
+.content,
+.header {
+  background: var(--app-soft);
+}
+
+.header {
+  padding: 24px 28px 12px;
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    padding: 16px 16px 10px;
+  }
+}
+
+.label {
+  display: block;
+  color: var(--app-muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.title {
+  color: var(--app-accent);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    font-size: 24px;
+  }
+}
+
+.body {
+  padding: 12px 28px 28px;
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    padding: 8px 16px 16px;
+  }
+}

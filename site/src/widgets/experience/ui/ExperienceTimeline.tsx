@@ -1,7 +1,7 @@
-import { Button, Card, Text } from "@mantine/core";
+import { Card } from "@mantine/core";
 import { useMemo, useState } from "react";
 import type { Job } from "@/entities/profile";
-import { Reveal, Section } from "@/shared/ui";
+import { Pager, Reveal, Section } from "@/shared/ui";
 import { buildCareerMap } from "../model/careerMap";
 import { CareerTimeline } from "./CareerTimeline";
 import classes from "./ExperienceTimeline.module.css";
@@ -26,11 +26,9 @@ export function ExperienceTimeline({ jobs }: { jobs: Job[] }) {
               </div>
             ))}
           </div>
-          <nav className={classes.pager} aria-label="Jobs">
-            <Button variant="default" radius="md" disabled={selected === 0} onClick={() => setSelected(selected - 1)}>← Earlier</Button>
-            <Text fz={15} c="var(--app-muted)" aria-live="polite">{selected + 1} of {last + 1}</Text>
-            <Button variant="default" radius="md" disabled={selected === last} onClick={() => setSelected(selected + 1)}>Later →</Button>
-          </nav>
+          <div className={classes.pager}>
+            <Pager label="Jobs" index={selected} count={map.bars.length} onChange={setSelected} previous="Earlier" next="Later" />
+          </div>
         </Card>
       </Reveal>
     </Section>
