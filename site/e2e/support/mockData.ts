@@ -7,8 +7,6 @@ const fixture = (name: string) =>
 
 const json = (body: unknown) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
-export const LIVE_USER = { public_repos: 42, followers: 7, following: 3 };
-
 export const LIVE_REPOS = [
   { name: "erp", html_url: "https://github.com/EmersonHoruss/erp", fork: false, stargazers_count: 5, forks_count: 1, language: "TypeScript", pushed_at: "2026-12-20T10:00:00Z" },
   { name: "CODEAD-backend", html_url: "https://github.com/EmersonHoruss/CODEAD-backend", fork: false, stargazers_count: 3, forks_count: 2, language: "Java", pushed_at: "2026-11-02T10:00:00Z" },
@@ -23,7 +21,6 @@ export async function mockData(page: Page, opts: { githubDown?: boolean; longDes
   await page.route("**/data/stats.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: fixture("stats.json") }));
   await page.route("https://api.github.com/**", (r) => {
     if (opts.githubDown) return r.fulfill({ status: 403, body: "rate limited" });
-    const url = new URL(r.request().url());
-    return r.fulfill(url.pathname.endsWith("/repos") ? json(LIVE_REPOS) : json(LIVE_USER));
+    return r.fulfill(json(LIVE_REPOS));
   });
 }

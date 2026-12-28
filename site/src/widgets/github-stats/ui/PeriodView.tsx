@@ -1,4 +1,4 @@
-import { Card, Group, SimpleGrid, Text } from "@mantine/core";
+import { Card, Group, Stack, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 import { ContributionsChart, LanguageBreakdown, StatTiles, type StatsPeriod } from "@/entities/contribution";
 
@@ -14,19 +14,17 @@ function Panel({ title, note, children }: { title: string; note: string; childre
   );
 }
 
-/** Renders any StatsPeriod (all time or a single year) the same way. */
+/** Detail of the selected period. */
 export function PeriodView({ period }: { period: StatsPeriod }) {
   return (
-    <div data-testid="period-view" data-period={period.key}>
+    <Stack gap={20} data-testid="period-view" data-period={period.key}>
       <StatTiles tiles={period.tiles()} label={`${period.label} stats`} />
-      <SimpleGrid cols={{ base: 1, md: 2 }} spacing={20} mt={20}>
-        <Panel title={period.chartTitle()} note={period.chartNote()}>
-          <ContributionsChart data={period.chart()} />
-        </Panel>
-        <Panel title="Languages" note={period.languagesNote()}>
-          <LanguageBreakdown languages={period.languages()} />
-        </Panel>
-      </SimpleGrid>
-    </div>
+      <Panel title={period.chartTitle()} note={period.chartNote()}>
+        <ContributionsChart data={period.chart()} />
+      </Panel>
+      <Panel title={`Languages in ${period.label}`} note={period.languagesNote()}>
+        <LanguageBreakdown languages={period.languages()} />
+      </Panel>
+    </Stack>
   );
 }

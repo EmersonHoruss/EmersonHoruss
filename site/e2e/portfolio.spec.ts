@@ -28,52 +28,40 @@ test("switches between night and day and remembers the choice", async ({ page })
   await expect(html).toHaveAttribute("data-mantine-color-scheme", next);
 });
 
-test("stats default to all time and switch to any year", async ({ page }) => {
+test("stats keep the all-time overview visible while switching years", async ({ page }) => {
+  const overview = page.getByTestId("stats-overview");
   const view = page.getByTestId("period-view");
   const selector = page.getByTestId("period-selector");
 
-  await expect(view).toHaveAttribute("data-period", "all");
-  await expect(selector.getByText("All time")).toBeVisible();
+  await expect(view).toHaveAttribute("data-period", "2026"); // latest year first
+  await expect(selector.getByText("All time")).toHaveCount(0);
 
-  for (const year of ["2026", "2025", "2022"]) {
+  for (const year of ["2025", "2022", "2026"]) {
     await selector.getByText(year, { exact: true }).click();
     await expect(view).toHaveAttribute("data-period", year);
-    await expect(view.getByTestId("stat-tile").first()).toBeVisible();
+    await expect(view.getByTestId("stat-tile")).toHaveCount(4);
+    await expect(view.getByText(`Languages in ${year}`)).toBeVisible();
+    await expect(overview).toContainText("2,633");
   }
-
-  await selector.getByText("All time").click();
-  await expect(view).toHaveAttribute("data-period", "all");
 });
 
-test("shows the language breakdown and report", async ({ page }) => {
-  await expect(page.getByTestId("language-legend-item").first()).toBeVisible();
-  const report = page.getByTestId("language-report");
-  await expect(report).toBeVisible();
-  expect(await report.locator("tbody tr").count()).toBeGreaterThan(1);
+test("overview counts private repositories and lists languages", async ({ page }) => {
+  const overview = page.getByTestId("stats-overview");
+  await expect(overview).toContainText("3 public · 1 private");
+  expect(await overview.getByTestId("language-legend-item").count()).toBeGreaterThan(1);
 });
 
-test("live panel counts private repositories using the daily totals", async ({ page }) => {
-  const live = page.getByTestId("live-activity");
-  await expect(live.getByTestId("stat-tile").filter({ hasText: "Repositories" })).toContainText("3 public · 1 private");
-  await expect(live.getByTestId("stat-tile").filter({ hasText: "Stars" })).toContainText("6");
-  await expect(live.getByRole("link", { name: "erp" })).toHaveAttribute("href", /EmersonHoruss\/erp/);
+test("shows the last public push live from GitHub", async ({ page }) => {
+  await expect(page.getByTestId("last-push").getByRole("link", { name: "erp" })).toHaveAttribute("href", /EmersonHoruss\/erp/);
 });
 
-test("live panel falls back to public numbers without daily totals (forks excluded)", async ({ page }) => {
-  await page.route("**/data/stats.json", (route) => route.fulfill({ status: 404 }));
-  await page.reload();
-  const live = page.getByTestId("live-activity");
-  await expect(live.getByText("42")).toBeVisible(); // public repos
-  await expect(live.getByText("8", { exact: true })).toBeVisible(); // stars: 5 + 3, fork ignored
-  await expect(live.getByRole("link", { name: "erp" })).toHaveAttribute("href", /EmersonHoruss\/erp/);
-});
-
-test("live panel degrades gracefully when GitHub is unavailable", async ({ page }) => {
+test("stats still work when GitHub is unavailable", async ({ page }) => {
   await page.unrouteAll({ behavior: "ignoreErrors" });
   await mockData(page, { githubDown: true });
   await page.reload();
-  await expect(page.getByTestId("live-activity")).toContainText("not reachable");
   await expect(page.getByTestId("period-view")).toBeVisible();
+  await expect(page.getByTestId("stats-overview")).toBeVisible();
+  await expect(page.getByTestId("last-push")).toHaveCount(0);
 });
 
 test("project cards are uniform with descriptions clamped to two lines", async ({ page }) => {

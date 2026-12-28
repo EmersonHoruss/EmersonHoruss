@@ -4,5 +4,4 @@ export type { LanguageShare, MonthlyContributions, OverallStats, Stats, YearStat
 export { StatsSourceProvider, useStats } from "./model/useStats";
 export { ContributionsChart } from "./ui/ContributionsChart";
 export { LanguageBreakdown } from "./ui/LanguageBreakdown";
-export { LanguageReport } from "./ui/LanguageReport";
 export { StatTiles, type TileItem } from "./ui/StatTiles";

@@ -11,7 +11,7 @@ export interface TileItem {
 
 export function StatTiles({ tiles, label }: { tiles: TileItem[]; label: string }) {
   return (
-    <SimpleGrid cols={{ base: 2, sm: 3, md: tiles.length > 5 ? 6 : tiles.length }} spacing={{ base: 10, sm: 14 }} aria-label={label}>
+    <SimpleGrid cols={{ base: 2, sm: 4 }} spacing={{ base: 10, sm: 14 }} aria-label={label}>
       {tiles.map((t) => (
         <Card key={t.label} padding="md" className={classes.tile} data-testid="stat-tile">
           <div className={classes.tileBar} />

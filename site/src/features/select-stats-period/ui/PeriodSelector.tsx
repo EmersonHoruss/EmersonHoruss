@@ -7,7 +7,7 @@ interface PeriodSelectorProps {
   onChange: (key: string) => void;
 }
 
-/** "All time · 2026 · 2025 …" — scrolls horizontally when the years don't fit (phones). */
+/** "2026 · 2025 · 2024 …" — scrolls horizontally when the years don't fit (phones). */
 export function PeriodSelector({ periods, value, onChange }: PeriodSelectorProps) {
   return (
     <ScrollArea type="never" offsetScrollbars={false} mb={20}>

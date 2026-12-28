@@ -8,9 +8,9 @@ export interface Tile {
 }
 
 export interface ChartPoint {
-  /** Axis label ("2025", "Mar"). */
+  /** Axis label ("Mar"). */
   label: string;
-  /** Tooltip label ("2025", "March 2026"). */
+  /** Tooltip label ("March 2026"). */
   title: string;
   contributions: number;
 }
@@ -28,35 +28,6 @@ export interface StatsPeriod {
   chart(): ChartPoint[];
   languagesNote(): string;
   languages(): LanguageShare[];
-}
-
-export class AllTimePeriod implements StatsPeriod {
-  readonly key = "all";
-  readonly label = "All time";
-
-  constructor(private readonly stats: Stats) {}
-
-  tiles(): Tile[] {
-    const o = this.stats.overall;
-    return [
-      { label: "Contributions", value: o.contributions },
-      { label: "Commits", value: o.commits },
-      { label: "Pull requests", value: o.prs },
-      { label: "Issues", value: o.issues },
-      { label: "Stars", value: o.stars },
-      { label: "Years active", value: o.years },
-    ];
-  }
-
-  chartTitle = () => "Contributions per year";
-  chartNote = () => `since ${this.stats.since}`;
-
-  chart(): ChartPoint[] {
-    return [...this.stats.years].reverse().map((y) => ({ label: String(y.year), title: String(y.year), contributions: y.contributions }));
-  }
-
-  languagesNote = () => `by code size · ${this.stats.overall.repos} repositories`;
-  languages = () => this.stats.overall.languages;
 }
 
 export class YearPeriod implements StatsPeriod {
@@ -78,7 +49,6 @@ export class YearPeriod implements StatsPeriod {
       { label: "Contributions", value: y.contributions },
       { label: "Commits", value: y.commits },
       { label: "Pull requests", value: y.prs },
-      { label: "Issues", value: y.issues },
       { label: "Stars earned", value: y.stars },
     ];
   }
@@ -94,7 +64,7 @@ export class YearPeriod implements StatsPeriod {
   languages = () => this.year.languages;
 }
 
-/** "All time" first, then each year newest → oldest. Years come from the data, so a new year appears on its own. */
+/** One period per year, newest first. Years come from the data, so a new year appears on its own. */
 export function buildPeriods(stats: Stats): StatsPeriod[] {
-  return [new AllTimePeriod(stats), ...stats.years.map((y) => new YearPeriod(y, stats.updated))];
+  return stats.years.map((y) => new YearPeriod(y, stats.updated));
 }

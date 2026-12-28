@@ -5,7 +5,7 @@ import { languageColor } from "../lib/languageColor";
 import classes from "./Stats.module.css";
 
 /** Stacked share bar + a legend that names every segment (identity never relies on color alone). */
-export function LanguageBreakdown({ languages }: { languages: LanguageShare[] }) {
+export function LanguageBreakdown({ languages, columns = 2 }: { languages: LanguageShare[]; columns?: 1 | 2 }) {
   if (!languages.length) return <Text c="var(--app-muted)">No code pushed in this period.</Text>;
   return (
     <>
@@ -16,7 +16,7 @@ export function LanguageBreakdown({ languages }: { languages: LanguageShare[] })
           </Tooltip>
         ))}
       </Progress.Root>
-      <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="xs" verticalSpacing={10} component="ul" className={classes.legend}>
+      <SimpleGrid cols={{ base: 1, xs: columns }} spacing="xs" verticalSpacing={10} component="ul" className={classes.legend}>
         {languages.map((l) => (
           <Group key={l.name} component="li" gap={10} wrap="nowrap" data-testid="language-legend-item">
             <span className={classes.swatch} style={{ background: languageColor(l) }} />
