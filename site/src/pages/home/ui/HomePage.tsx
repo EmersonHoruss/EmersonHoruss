@@ -1,6 +1,7 @@
 import { Center, Container, Loader, Skeleton, Text } from "@mantine/core";
 import { lazy, Suspense } from "react";
 import { useProfile } from "@/entities/profile";
+import { useScrollToHash } from "@/shared/lib";
 import { About } from "@/widgets/about";
 import { Education } from "@/widgets/education";
 import { ExperienceTimeline } from "@/widgets/experience";
@@ -14,6 +15,7 @@ const GithubStats = lazy(() => import("@/widgets/github-stats").then((m) => ({ d
 
 export function HomePage() {
   const profile = useProfile();
+  useScrollToHash(profile.status === "success");
 
   if (profile.status === "loading")
     return (

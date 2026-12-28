@@ -26,3 +26,21 @@ test("theme toggle stays reachable on small screens", async ({ page }) => {
 });
 
 test("project card keeps every part in place", async ({ page }) => expectSteadyCard(page));
+
+test("opening or reloading a section link lands on that section", async ({ page }) => {
+  // Slow stats: they grow above the section after it is already in place.
+  await page.route("**/data/stats.json", async (route) => {
+    await new Promise((r) => setTimeout(r, 800));
+    await route.fallback();
+  });
+  for (const id of ["experience"]) {
+    const top = () => page.locator(`#${id}`).evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    await page.goto(`./?${id}#${id}`); // the query makes it a full page load
+    for (const visit of ["open", "reload"]) {
+      if (visit === "reload") await page.reload();
+      await expect(page.getByTestId("period-view")).toBeAttached();
+      await expect.poll(top, { message: `${visit} #${id}` }).toBeGreaterThanOrEqual(0);
+      await expect.poll(top, { message: `${visit} #${id}` }).toBeLessThanOrEqual(80); // right below the fixed header
+    }
+  }
+});

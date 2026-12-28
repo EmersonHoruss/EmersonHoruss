@@ -3,3 +3,4 @@ export { formatDay, isSameYear, longMonth, monthNames, relativeTime, shortMonth 
 export { fetchJson, HttpError } from "./fetchJson";
 export { formatNumber, formatPercent } from "./format";
 export { useAsync, type AsyncState } from "./useAsync";
+export { useScrollToHash } from "./useScrollToHash";
