@@ -249,7 +249,8 @@ test("the list has four places; with more certificates, the fourth one shows all
   await expect(dialog).toBeHidden();
 });
 
-test("contact links are icons that reveal their value on hover", async ({ page }) => {
+test("contact icons show their value on hover, to copy it or to use it", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const social = page.locator("#top").getByRole("navigation", { name: "Social links" });
   await expect(social).toHaveText("");
   const values = [
@@ -260,10 +261,27 @@ test("contact links are icons that reveal their value on hover", async ({ page }
     "Phone: +51 913 564 453",
   ];
   for (const value of values) {
-    await social.getByRole("link", { name: value }).hover();
-    await expect(page.getByRole("tooltip", { name: value })).toBeVisible();
+    await social.getByRole("button", { name: value }).hover();
+    await expect(page.getByRole("dialog", { name: value })).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
   }
-  await expect(social.getByRole("link", { name: /^Phone/ })).toHaveAttribute("href", "tel:+51913564453");
+  const phone = page.getByRole("dialog", { name: /^Phone/ });
+  await expect(phone.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+51913564453");
+  await phone.getByRole("button", { name: "Copy" }).click();
+  await expect(phone.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("+51 913 564 453");
+  await page.mouse.move(0, 0);
+  await expect(phone).toBeHidden();
+
+  // With the keyboard: Enter goes into the card and Escape comes back to the icon.
+  const github = social.getByRole("button", { name: /^GitHub/ });
+  await github.press("Enter");
+  const card = page.getByRole("dialog", { name: /^GitHub/ });
+  await expect(card.getByRole("button", { name: "Copy" })).toBeFocused();
+  await expect(card.getByRole("link", { name: "Open" })).toHaveAttribute("href", "https://github.com/EmersonHoruss");
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+  await expect(github).toBeFocused();
 });
 
 test("hero presents AI as the leading layer and shows the AI path", async ({ page }) => {

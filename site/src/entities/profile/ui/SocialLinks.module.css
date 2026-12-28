@@ -1,0 +1,41 @@
+/* Same colors as the tooltips of the site. */
+.card {
+  --card-ink: light-dark(var(--mantine-color-white), var(--mantine-color-black));
+  max-width: min(330px, calc(100vw - 16px));
+  padding: 10px 14px 12px;
+  border: 0;
+  background: light-dark(var(--mantine-color-gray-9), var(--mantine-color-gray-2));
+  color: var(--card-ink);
+  text-align: center;
+}
+
+.value {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.action {
+  min-width: 104px; /* "Copy" and "Copied" take the same room */
+  height: 34px;
+  border: 1px solid var(--card-ink);
+  background: none;
+  color: var(--card-ink);
+
+  @mixin hover {
+    background: var(--card-ink);
+    color: light-dark(var(--mantine-color-gray-9), var(--mantine-color-gray-2));
+  }
+
+  &:focus-visible {
+    outline-color: var(--card-ink);
+  }
+}

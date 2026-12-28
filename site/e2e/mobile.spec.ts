@@ -143,3 +143,16 @@ test("with little height, the panel of More scrolls", async ({ page }) => {
   await list.getByRole("link", { name: "Contact" }).tap();
   await expect(page.locator("#contact-title")).toBeInViewport();
 });
+
+test("tapping a contact icon opens its card inside the screen; tapping outside closes it", async ({ page }) => {
+  const icons = page.locator("#top").getByRole("navigation", { name: "Social links" });
+  for (const name of ["GitHub", "LinkedIn", "Phone"]) {
+    await icons.getByRole("button", { name }).tap();
+    const card = page.getByRole("dialog", { name: new RegExp(`^${name}`) });
+    await expect(card.getByRole("button", { name: "Copy" })).toBeInViewport({ ratio: 1 });
+    await expect(card.getByRole("link")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+  }
+  await page.getByRole("heading", { level: 1 }).tap();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

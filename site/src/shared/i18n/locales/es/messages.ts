@@ -6,7 +6,7 @@ export const messages: Messages = {
   common: { now: "Ahora", previous: "Anterior", next: "Siguiente", position: (n, count) => `${n} de ${count}`, close: "Cerrar ventana" },
   theme: { toDay: "Cambiar a modo día", toNight: "Cambiar a modo noche" },
   cv: { download: "Descargar CV" },
-  social: { title: "Redes y contacto", phone: "Teléfono" },
+  social: { title: "Redes y contacto", phone: "Teléfono", copy: "Copiar", copied: "Copiado", open: "Abrir", write: "Escribir", call: "Llamar" },
   home: {
     documentTitle: "Emerson Perales — Desarrollador Full Stack enfocado en IA",
     loading: "Cargando",

@@ -6,7 +6,7 @@ export const messages = {
   common: { now: "Now", previous: "Previous", next: "Next", position: (n: number, count: number) => `${n} of ${count}`, close: "Close window" },
   theme: { toDay: "Switch to day mode", toNight: "Switch to night mode" },
   cv: { download: "Download CV" },
-  social: { title: "Social links", phone: "Phone" },
+  social: { title: "Social links", phone: "Phone", copy: "Copy", copied: "Copied", open: "Open", write: "Write", call: "Call" },
   home: {
     documentTitle: "Emerson Perales — Full Stack Developer focused on AI",
     loading: "Loading",
