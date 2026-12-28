@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { GithubActivitySourceProvider, RestGithubActivitySource, type GithubActivitySource } from "@/entities/github-activity";
 import { JsonProfileSource, ProfileSourceProvider, type ProfileSource } from "@/entities/profile";
 import { JsonStatsSource, StatsSourceProvider, type StatsSource } from "@/entities/contribution";
+import { EmailProgramSender, MessageSenderProvider, Web3FormsSender, type MessageSender } from "@/features/send-message";
+import { WEB3FORMS_KEY } from "@/shared/config";
 import { LanguageProvider, LocalLanguageStore, type LanguageStore } from "@/shared/i18n";
 import { theme } from "../styles/theme";
 
@@ -11,6 +13,7 @@ export interface AppSources {
   stats: StatsSource;
   activity: GithubActivitySource;
   language: LanguageStore;
+  messages: MessageSender;
 }
 
 /** Composition root: the only place that picks concrete data sources. */
@@ -19,6 +22,7 @@ export const defaultSources = (): AppSources => ({
   stats: new JsonStatsSource(),
   activity: new RestGithubActivitySource(),
   language: new LocalLanguageStore(),
+  messages: WEB3FORMS_KEY ? new Web3FormsSender(WEB3FORMS_KEY) : new EmailProgramSender(),
 });
 
 export function AppProviders({ children, sources = defaultSources() }: { children: ReactNode; sources?: AppSources }) {
@@ -27,7 +31,9 @@ export function AppProviders({ children, sources = defaultSources() }: { childre
       <LanguageProvider store={sources.language}>
         <ProfileSourceProvider source={sources.profile}>
           <StatsSourceProvider source={sources.stats}>
-            <GithubActivitySourceProvider source={sources.activity}>{children}</GithubActivitySourceProvider>
+            <GithubActivitySourceProvider source={sources.activity}>
+              <MessageSenderProvider source={sources.messages}>{children}</MessageSenderProvider>
+            </GithubActivitySourceProvider>
           </StatsSourceProvider>
         </ProfileSourceProvider>
       </LanguageProvider>

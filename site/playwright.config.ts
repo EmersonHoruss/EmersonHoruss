@@ -26,5 +26,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}/EmersonHoruss/`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    env: { VITE_WEB3FORMS_KEY: "test-key" }, // never a real one: the tests also fake the service
   },
 });

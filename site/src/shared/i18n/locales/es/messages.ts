@@ -100,8 +100,17 @@ export const messages: Messages = {
     subtitle: "Construyamos algo.",
     question: "¿Qué te trae por aquí?",
     elsewhere: "O encuéntrame aquí",
+    from: "De", yourEmail: "Tu correo",
     to: "Para", subject: "Asunto", message: "Mensaje",
     sendEmail: "Enviar correo", sendWhatsapp: "Enviar WhatsApp", copy: "Copiar mensaje", copied: "Copiado",
+    status: {
+      sending: "Enviando…",
+      sent: "Mensaje enviado. ¡Gracias!",
+      failed: "No se pudo enviar el mensaje. Prueba por WhatsApp o desde",
+      useYourEmail: "tu propio correo.",
+      badAddress: "Escribe tu correo para poder responderte.",
+      noMessage: "Escribe un mensaje primero.",
+    },
     reasons: {
       job: {
         label: "Un puesto de trabajo",

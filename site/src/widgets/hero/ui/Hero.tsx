@@ -49,7 +49,7 @@ export function Hero({ profile }: { profile: Profile }) {
               ))}
             </ul>
             <div className={classes.actions}>
-              <Button component="a" href={`mailto:${links.email}`} size="md" leftSection={<IconMail size={18} />}>
+              <Button component="a" href="#contact" size="md" leftSection={<IconMail size={18} />}>
                 {texts.email}
               </Button>
               <DownloadCvButton cv={cv} size="md" variant="default" />

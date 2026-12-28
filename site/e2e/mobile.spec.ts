@@ -100,6 +100,8 @@ test("the narrowest phones fit the page and see both bars whole", async ({ page 
     await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(320);
     const cut = await page.getByTestId("bottom-nav").locator("a").evaluateAll((links) => links.filter((l) => l.scrollWidth > l.clientWidth).length);
     expect(cut, "names that do not fit").toBe(0);
+    const message = page.getByTestId("message-card").getByRole("textbox", { name: /Message|Mensaje/ });
+    expect(await message.evaluate((e) => e.scrollHeight <= e.clientHeight), "the whole message in sight").toBe(true);
     const address = page.getByTestId("message-card").getByText("peralesvillanuevaemerson@gmail.com");
     expect((await address.boundingBox())!.height, "the address in one line").toBeLessThan(30);
   }
