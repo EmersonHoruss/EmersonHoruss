@@ -14,8 +14,12 @@ export const LIVE_REPOS = [
 ];
 
 /** Serves the generated JSON from fixtures and fakes the GitHub REST API, so tests never hit the network. */
-export async function mockData(page: Page, opts: { githubDown?: boolean; longDescription?: string } = {}) {
+export async function mockData(page: Page, opts: { githubDown?: boolean; longDescription?: string; projectCount?: number } = {}) {
   const profile = JSON.parse(fixture("profile.json"));
+  if (opts.projectCount) {
+    const { projects } = profile;
+    profile.projects = Array.from({ length: opts.projectCount }, (_, i) => ({ ...projects[i % projects.length], id: `p${i}` }));
+  }
   if (opts.longDescription) profile.projects[0].description = opts.longDescription;
   await page.route("**/data/profile.json", (r) => r.fulfill(json(profile)));
   await page.route("**/data/stats.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: fixture("stats.json") }));

@@ -25,6 +25,11 @@
     font-size: 20px;
   }
 
+  &[data-highlighted] {
+    border-color: var(--app-accent);
+    box-shadow: 0 0 0 1px var(--app-accent);
+  }
+
   &[data-text] {
     width: auto;
     padding-inline: 12px;

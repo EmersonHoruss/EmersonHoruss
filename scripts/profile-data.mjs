@@ -99,6 +99,7 @@ export const INTERESTS = ["Artificial Intelligence", "AI Agents", "Claude Code",
 
 // link: where the card goes when clicked. links: extra links shown under the cards.
 // photo: a file in assets/generated/projects/ (800x400), or "incoming" for the work-in-progress art.
+// `architecture`: the parts of the system in order; `next` labels the arrow to the following part.
 export const PROJECTS = [
   {
     id: "codead",
@@ -108,6 +109,11 @@ export const PROJECTS = [
     description: "An entity modeling language that generates Spring Boot backends with CRUD operations and advanced query construction.",
     chips: ["Java", "Spring Boot", "ANTLR4", "React", "Monaco Editor", "WebSocket"],
     photo: "codead.jpg",
+    architecture: [
+      { title: "Editor", tech: ["React", "Monaco Editor"], note: "You write the entities", next: "WebSocket" },
+      { title: "Generator", tech: ["Java", "Spring Boot", "ANTLR4"], note: "Reads the model and writes the code", next: "packages", main: true },
+      { title: "Output", tech: ["Spring Boot"], note: "Backend in a .zip, with CRUD and advanced queries" },
+    ],
     link: "https://www.youtube.com/watch?v=HrXlCTno6TA&t=16s",
     links: [
       ["▶️ Demo", "https://www.youtube.com/watch?v=HrXlCTno6TA&t=16s"],
@@ -124,6 +130,11 @@ export const PROJECTS = [
     description: "Multi-branch sales and stock system with real-time sync and offline mode. Ships as a PWA and an Android app.",
     chips: ["NestJS", "React 19", "Prisma", "MySQL", "Socket.IO", "Capacitor"],
     photo: "adysa.jpg",
+    architecture: [
+      { title: "Clients", tech: ["React 19", "Capacitor"], note: "PWA and Android app, with offline mode", next: "Socket.IO" },
+      { title: "API", tech: ["NestJS"], note: "Sales and stock for every branch", next: "Prisma", main: true },
+      { title: "Data", tech: ["MySQL"], note: "Shared stock across branches" },
+    ],
   },
   {
     id: "corex",
@@ -133,6 +144,11 @@ export const PROJECTS = [
     description: "ERP for a clothing retail business: inventory, sales, products and store operations.",
     progress: [["IAM backend", "done"], ["Frontend", "in progress"]],
     chips: ["Turborepo", "NestJS", "Prisma", "PostgreSQL", "JWT", "Next.js"],
+    architecture: [
+      { title: "Frontend", tech: ["Next.js"], note: "In progress", next: "JWT" },
+      { title: "IAM backend", tech: ["NestJS"], note: "Done", next: "Prisma", main: true },
+      { title: "Data", tech: ["PostgreSQL"], note: "Inventory, sales and products" },
+    ],
     photo: "incoming",
     link: "https://github.com/EmersonHoruss/erp",
     links: [["📦 Repository", "https://github.com/EmersonHoruss/erp"]],
@@ -144,6 +160,11 @@ export const PROJECTS = [
     kind: "Workforce re-engagement",
     description: "An agent that invites each worker back for the next campaign, based on their experience and availability.",
     chips: ["AI agents", "LLMs", "Automation"],
+    architecture: [
+      { title: "Inputs", tech: [], note: "Worker experience and availability", next: "feeds" },
+      { title: "Agent", tech: ["AI agents", "LLMs"], note: "Decides who to invite", next: "sends", main: true },
+      { title: "Outreach", tech: ["Automation"], note: "Invitation to the next campaign" },
+    ],
     photo: "incoming",
   },
 ];

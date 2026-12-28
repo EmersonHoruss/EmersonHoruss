@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { mockData } from "./support/mockData";
+import { expectSteadyCard } from "./support/projectCard";
 
 test.beforeEach(async ({ page }) => {
   await mockData(page);
@@ -109,22 +110,56 @@ test("stats still work when GitHub is unavailable", async ({ page }) => {
   await expect(page.getByTestId("last-push")).toHaveCount(0);
 });
 
-test("project cards are uniform with descriptions clamped to two lines", async ({ page }) => {
-  const cards = page.locator("#projects article");
-  await expect(cards).toHaveCount(4);
+test("projects are found by name, description or technology", async ({ page }) => {
+  const search = page.getByRole("searchbox", { name: "Search projects" });
+  const options = page.getByTestId("project-option");
+  const detail = page.getByTestId("project-detail");
+  await expect(options).toHaveCount(4);
 
-  const heights = await cards.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
-  expect(new Set(heights).size, `card heights: ${heights}`).toBe(1);
-
-  const descriptions = page.getByTestId("project-description");
-  for (const d of await descriptions.all()) {
-    const { lines, clamp } = await d.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { lines: el.clientHeight / parseFloat(s.lineHeight), clamp: s.webkitLineClamp };
-    });
-    expect(clamp).toBe("2");
-    expect(lines).toBeLessThanOrEqual(2.05);
+  for (const [query, name] of [["adysa", "ADYSA"], ["OFFLINE", "ADYSA"], ["postgresql", "COREX ERP"], ["monaco spring", "CODEAD"]]) {
+    await search.fill(query);
+    await expect(options).toHaveCount(1);
+    await expect(detail.getByRole("heading", { level: 3 })).toHaveText(name);
   }
+
+  await search.fill("zzz");
+  await expect(options).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(options).toHaveCount(4);
+});
+
+test("a long project list scrolls inside its own box", async ({ page }) => {
+  const height = () => page.getByTestId("projects-layout").evaluate((e) => e.getBoundingClientRect().height);
+  const before = await height();
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await mockData(page, { projectCount: 12 });
+  await page.reload();
+  await expect(page.getByTestId("project-option")).toHaveCount(12);
+  expect(await height()).toBe(before);
+  expect(await page.getByTestId("project-list").evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+});
+
+test("architecture opens in a large window", async ({ page }) => {
+  await page.getByRole("button", { name: "Architecture" }).click();
+  const dialog = page.getByRole("dialog", { name: /CODEAD/ });
+  for (const part of ["Editor", "Generator", "Output", "WebSocket"]) await expect(dialog.getByText(part, { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("a private repository explains itself; every other link opens normally", async ({ page, context }) => {
+  const detail = page.getByTestId("project-detail");
+  await expect(detail.getByRole("link", { name: /Demo/ })).toHaveAttribute("href", /youtube/);
+  await expect(detail.getByRole("link", { name: /Backend/ })).toHaveAttribute("href", /CODEAD-backend/);
+
+  const message = page.getByText("This repository is private");
+  await detail.getByRole("button", { name: /Frontend/ }).click();
+  await expect(message).toBeVisible();
+  await expect(page.getByRole("link", { name: /I have access/ })).toHaveAttribute("href", /editor-with-web-pack/);
+  expect(context.pages()).toHaveLength(1);
+
+  await page.keyboard.press("Escape");
+  await expect(message).toBeHidden();
 });
 
 test("hovering a truncated description reveals the full text", async ({ page }) => {
@@ -133,14 +168,12 @@ test("hovering a truncated description reveals the full text", async ({ page }) 
   await mockData(page, { longDescription: long });
   await page.reload();
 
-  const description = page.getByTestId("project-description").first();
+  const description = page.getByTestId("project-description");
   await expect(description).toHaveText(long);
   expect(await description.evaluate((el) => el.scrollHeight > el.clientHeight + 1), "text is clamped").toBe(true);
 
   await description.hover();
-  const tooltip = page.getByRole("tooltip");
-  await expect(tooltip).toBeVisible();
-  await expect(tooltip).toHaveText(long);
+  await expect(page.getByRole("tooltip")).toHaveText(long);
 });
 
 test("download CV links to the full stack PDF", async ({ page }) => {
@@ -182,3 +215,5 @@ test("hero presents AI as the leading layer and shows the AI path", async ({ pag
   await expect(hero.locator("[data-layer='data'][data-active]")).toHaveCount(1);
   await expect(hero.locator("[data-layer='ai'][data-active]")).toHaveCount(0);
 });
+
+test("project card keeps every part in place", async ({ page }) => expectSteadyCard(page));

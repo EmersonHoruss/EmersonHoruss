@@ -454,6 +454,20 @@ async function writeAll(dir, files) {
   }
 }
 
+// GitHub repositories a visitor cannot open. Checked without a token on purpose: GitHub answers 404 for a private
+// repository, as it does for them. A timeout or a rate limit says nothing, so the link stays normal.
+async function findPrivateRepos(urls) {
+  const checks = urls.filter((url) => new URL(url).hostname === "github.com").map(async (url) => {
+    try {
+      const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(10_000) });
+      return res.status === 404 ? url : null;
+    } catch {
+      return null;
+    }
+  });
+  return (await Promise.all(checks)).filter(Boolean);
+}
+
 // Web portfolio data (site/data/*.json) + the files it links to (site/assets/).
 async function writeSiteProfile() {
   const assets = join(SITE, "assets");
@@ -463,10 +477,16 @@ async function writeSiteProfile() {
   }
   await writeFile(join(assets, "projects", "incoming.svg"), renderIncoming());
   await copyFile(join(ROOT, CV_FILE), join(assets, basename(CV_FILE)));
+  const privateRepos = await findPrivateRepos(PROJECTS.flatMap((p) => (p.links ?? []).map(([, url]) => url)));
+  if (privateRepos.length) console.warn(`Private (or deleted) repositories linked from projects:\n  ${privateRepos.join("\n  ")}`);
   const profile = {
     name: NAME, fullName: FULL_NAME, location: LOCATION, phrases: PHRASES, about: ABOUT, hero: HERO, links: LINKS,
     cv: `assets/${basename(CV_FILE)}`, skills: SKILLS, interests: INTERESTS,
-    projects: PROJECTS.map((p) => ({ ...p, photo: `assets/projects/${p.photo === "incoming" ? "incoming.svg" : p.photo}` })),
+    projects: PROJECTS.map((p) => ({
+      ...p,
+      photo: `assets/projects/${p.photo === "incoming" ? "incoming.svg" : p.photo}`,
+      privateLinks: (p.links ?? []).map(([, url]) => url).filter((url) => privateRepos.includes(url)),
+    })),
     experience: EXPERIENCE, education: EDUCATION, certifications: CERTIFICATIONS,
   };
   await writeAll(SITE, { "data/profile.json": JSON.stringify(profile, null, 2) });

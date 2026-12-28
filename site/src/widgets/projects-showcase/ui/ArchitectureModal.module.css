@@ -1,0 +1,100 @@
+.content,
+.header {
+  background: var(--app-soft);
+}
+
+.title {
+  color: var(--app-accent);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.diagram {
+  display: flex;
+  align-items: center;
+  padding: 16px 8px 28px;
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 4px 0 8px;
+  }
+}
+
+.part {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 180px;
+  padding: 18px;
+  border: 2px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface);
+
+  &[data-main] {
+    border-color: var(--app-accent);
+  }
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    flex: none;
+    min-height: 0;
+    padding: 14px;
+  }
+}
+
+.arrow {
+  position: relative;
+  flex: 0 0 96px;
+  padding-bottom: 26px;
+  color: var(--app-muted);
+  font-size: 13px;
+  text-align: center;
+
+  &::before,
+  &::after {
+    position: absolute;
+    content: "";
+  }
+
+  &::before {
+    right: 12px;
+    bottom: 12px;
+    left: 8px;
+    height: 2px;
+    background: var(--app-accent);
+  }
+
+  &::after {
+    right: 6px;
+    bottom: 7px;
+    border: 6px solid transparent;
+    border-right: 0;
+    border-left-color: var(--app-accent);
+  }
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    flex: 0 0 34px;
+    padding: 6px 0 0 calc(50% + 16px);
+    text-align: left;
+
+    &::before {
+      top: 4px;
+      bottom: 8px;
+      left: calc(50% - 1px);
+      width: 2px;
+      height: auto;
+    }
+
+    &::after {
+      right: auto;
+      bottom: 3px;
+      left: calc(50% - 6px);
+      border: 6px solid transparent;
+      border-top-color: var(--app-accent);
+      border-bottom: 0;
+    }
+  }
+}

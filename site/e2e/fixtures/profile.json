@@ -164,6 +164,35 @@
         "WebSocket"
       ],
       "photo": "assets/projects/codead.jpg",
+      "architecture": [
+        {
+          "title": "Editor",
+          "tech": [
+            "React",
+            "Monaco Editor"
+          ],
+          "note": "You write the entities",
+          "next": "WebSocket"
+        },
+        {
+          "title": "Generator",
+          "tech": [
+            "Java",
+            "Spring Boot",
+            "ANTLR4"
+          ],
+          "note": "Reads the model and writes the code",
+          "next": "packages",
+          "main": true
+        },
+        {
+          "title": "Output",
+          "tech": [
+            "Spring Boot"
+          ],
+          "note": "Backend in a .zip, with CRUD and advanced queries"
+        }
+      ],
       "link": "https://www.youtube.com/watch?v=HrXlCTno6TA&t=16s",
       "links": [
         [
@@ -182,6 +211,9 @@
           "📘 User manual",
           "https://github.com/EmersonHoruss/CODEAD-user-manual"
         ]
+      ],
+      "privateLinks": [
+        "https://github.com/EmersonHoruss/editor-with-web-pack"
       ]
     },
     {
@@ -198,7 +230,35 @@
         "Socket.IO",
         "Capacitor"
       ],
-      "photo": "assets/projects/adysa.jpg"
+      "photo": "assets/projects/adysa.jpg",
+      "architecture": [
+        {
+          "title": "Clients",
+          "tech": [
+            "React 19",
+            "Capacitor"
+          ],
+          "note": "PWA and Android app, with offline mode",
+          "next": "Socket.IO"
+        },
+        {
+          "title": "API",
+          "tech": [
+            "NestJS"
+          ],
+          "note": "Sales and stock for every branch",
+          "next": "Prisma",
+          "main": true
+        },
+        {
+          "title": "Data",
+          "tech": [
+            "MySQL"
+          ],
+          "note": "Shared stock across branches"
+        }
+      ],
+      "privateLinks": []
     },
     {
       "id": "corex",
@@ -224,6 +284,32 @@
         "JWT",
         "Next.js"
       ],
+      "architecture": [
+        {
+          "title": "Frontend",
+          "tech": [
+            "Next.js"
+          ],
+          "note": "In progress",
+          "next": "JWT"
+        },
+        {
+          "title": "IAM backend",
+          "tech": [
+            "NestJS"
+          ],
+          "note": "Done",
+          "next": "Prisma",
+          "main": true
+        },
+        {
+          "title": "Data",
+          "tech": [
+            "PostgreSQL"
+          ],
+          "note": "Inventory, sales and products"
+        }
+      ],
       "photo": "assets/projects/incoming.svg",
       "link": "https://github.com/EmersonHoruss/erp",
       "links": [
@@ -231,6 +317,9 @@
           "📦 Repository",
           "https://github.com/EmersonHoruss/erp"
         ]
+      ],
+      "privateLinks": [
+        "https://github.com/EmersonHoruss/erp"
       ]
     },
     {
@@ -244,7 +333,33 @@
         "LLMs",
         "Automation"
       ],
-      "photo": "assets/projects/incoming.svg"
+      "architecture": [
+        {
+          "title": "Inputs",
+          "tech": [],
+          "note": "Worker experience and availability",
+          "next": "feeds"
+        },
+        {
+          "title": "Agent",
+          "tech": [
+            "AI agents",
+            "LLMs"
+          ],
+          "note": "Decides who to invite",
+          "next": "sends",
+          "main": true
+        },
+        {
+          "title": "Outreach",
+          "tech": [
+            "Automation"
+          ],
+          "note": "Invitation to the next campaign"
+        }
+      ],
+      "photo": "assets/projects/incoming.svg",
+      "privateLinks": []
     }
   ],
   "experience": [

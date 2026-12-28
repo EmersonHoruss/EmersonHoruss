@@ -34,6 +34,16 @@ export interface HeroContent {
 
 export type ProgressState = "done" | "in progress";
 
+export interface ArchitecturePart {
+  title: string;
+  tech: string[];
+  note: string;
+  /** Label of the arrow to the next part. */
+  next?: string;
+  /** The part that holds the core of the system. */
+  main?: boolean;
+}
+
 export interface Project {
   id: string;
   status: string;
@@ -43,9 +53,13 @@ export interface Project {
   chips: string[];
   /** Path relative to the site root, e.g. "assets/projects/codead.jpg". */
   photo: string;
+  /** Parts of the system, in order. Without it, the project has no architecture button. */
+  architecture?: ArchitecturePart[];
   progress?: [label: string, state: ProgressState][];
   link?: string;
   links?: [label: string, url: string][];
+  /** GitHub URLs from `links` that need permission to open (checked every time the data is generated). */
+  privateLinks?: string[];
 }
 
 export interface Job {
