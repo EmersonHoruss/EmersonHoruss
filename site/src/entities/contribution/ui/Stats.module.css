@@ -27,12 +27,6 @@
   background: transparent;
 }
 
-.legend {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
 .swatch {
   display: inline-block;
   flex: none;
@@ -40,8 +34,43 @@
   height: 11px;
   border-radius: 50%;
   vertical-align: middle;
+  margin-right: 10px;
 }
 
-.num {
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.keySquare {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
+
+  & th,
+  & td {
+    padding: 4px 0 4px 12px;
+    text-align: right;
+    font-weight: 400;
+  }
+
+  & th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  & thead th {
+    color: var(--app-muted);
+    font-size: 13px;
+  }
 }

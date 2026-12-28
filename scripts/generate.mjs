@@ -32,12 +32,17 @@ const MAX_LANGS = 8; // categorical slots; the rest folds into "Other"
 
 // ---------------------------------------------------------------- data
 
-async function gql(query, variables) {
+async function gql(query, variables, retries = 3) {
   const res = await fetch("https://api.github.com/graphql", {
     method: "POST",
     headers: { Authorization: `bearer ${TOKEN}`, "Content-Type": "application/json", "User-Agent": "profile-stats" },
     body: JSON.stringify({ query, variables }),
   });
+  // One request per month adds up: ride out GitHub's occasional 5xx instead of failing the whole run.
+  if (res.status >= 500 && retries > 0) {
+    await new Promise((r) => setTimeout(r, 2000));
+    return gql(query, variables, retries - 1);
+  }
   const json = await res.json();
   if (!res.ok || json.errors) throw new Error(`GraphQL: ${res.status} ${JSON.stringify(json.errors ?? json)}`);
   return json.data;
@@ -72,24 +77,31 @@ async function fetchRepos() {
   return repos;
 }
 
-async function fetchYear(year, now) {
-  const from = `${year}-01-01T00:00:00Z`;
-  const to = year === now.getUTCFullYear() ? now.toISOString() : `${year}-12-31T23:59:59Z`;
+// One request per month: GitHub only splits contributions by repository (and so by visibility) for the whole
+// range you ask for, not per day.
+async function fetchMonth(month, now) {
+  const [y, m] = month.split("-").map(Number);
+  const from = new Date(Date.UTC(y, m - 1, 1));
+  const to = new Date(Math.min(Date.UTC(y, m, 1) - 1000, now.getTime()));
+  const byRepo = `contributions { totalCount } repository { isPrivate }`;
   const d = await gql(
     `query($login: String!, $from: DateTime!, $to: DateTime!) {
       user(login: $login) {
         contributionsCollection(from: $from, to: $to) {
           totalCommitContributions totalPullRequestContributions totalIssueContributions
-          totalPullRequestReviewContributions totalRepositoryContributions restrictedContributionsCount
           contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
           commitContributionsByRepository(maxRepositories: 100) {
             contributions { totalCount }
-            repository { nameWithOwner ${LANG_FIELDS} }
+            repository { isPrivate ${LANG_FIELDS} }
           }
+          pullRequestContributionsByRepository(maxRepositories: 100) { ${byRepo} }
+          issueContributionsByRepository(maxRepositories: 100) { ${byRepo} }
+          pullRequestReviewContributionsByRepository(maxRepositories: 100) { ${byRepo} }
+          repositoryContributions(first: 100) { nodes { repository { isPrivate } } }
         }
       }
     }`,
-    { login: USER, from, to },
+    { login: USER, from: from.toISOString(), to: to.toISOString() },
   );
   return d.user.contributionsCollection;
 }
@@ -102,12 +114,28 @@ async function fetchAll() {
   );
   const years = [...base.user.contributionsCollection.contributionYears].sort((a, b) => b - a);
   const repos = await fetchRepos();
-  const perYear = {};
-  for (const y of years) perYear[y] = await fetchYear(y, now);
-  return { now: now.toISOString(), createdAt: base.user.createdAt, years, repos, perYear };
+  const perMonth = {};
+  for (const month of monthsBetween(Math.min(...years), now)) {
+    if (years.includes(Number(month.slice(0, 4)))) perMonth[month] = await fetchMonth(month, now);
+  }
+  return { now: now.toISOString(), createdAt: base.user.createdAt, years, repos, perMonth };
 }
 
 // ---------------------------------------------------------------- shaping
+
+/** "2020-01", "2020-02", … up to the current month. */
+function monthsBetween(firstYear, now) {
+  const months = [];
+  for (let y = firstYear; y <= now.getUTCFullYear(); y++)
+    for (let m = 1; m <= (y === now.getUTCFullYear() ? now.getUTCMonth() + 1 : 12); m++)
+      months.push(`${y}-${String(m).padStart(2, "0")}`);
+  return months;
+}
+
+const VISIBILITIES = ["public", "private"];
+const visibility = (repo) => (repo.isPrivate ? "private" : "public");
+const addTo = (obj, key, n) => (obj[key] = (obj[key] || 0) + n);
+const sumOf = (list, f) => list.reduce((s, x) => s + f(x), 0);
 
 function langShares(languages) {
   const edges = languages.edges.filter((e) => !EXCLUDED_LANGS.has(e.node.name));
@@ -115,66 +143,84 @@ function langShares(languages) {
   return total ? edges.map((e) => [e.node.name, e.size / total]) : [];
 }
 
+// One month split by repository visibility. "other" = issues, reviews and new repositories.
+function shapeMonth(month, c, repos) {
+  const out = { month, issues: c?.totalIssueContributions ?? 0 };
+  for (const v of VISIBILITIES) {
+    out[v] = {
+      commits: 0, prs: 0, other: 0, languages: {},
+      stars: sumOf(repos.filter((r) => visibility(r) === v), (r) => r.stargazers.edges.filter((e) => e.starredAt.startsWith(month)).length),
+    };
+  }
+  if (!c) return out;
+
+  const publicCount = (list) => sumOf(list.filter((r) => !r.repository.isPrivate), (r) => r.contributions.totalCount);
+  const days = c.contributionCalendar.weeks.flatMap((w) => w.contributionDays).filter((d) => d.date.startsWith(month));
+  const total = sumOf(days, (d) => d.contributionCount);
+
+  out.public.commits = publicCount(c.commitContributionsByRepository);
+  out.public.prs = publicCount(c.pullRequestContributionsByRepository);
+  out.public.other = publicCount(c.issueContributionsByRepository) + publicCount(c.pullRequestReviewContributionsByRepository)
+    + c.repositoryContributions.nodes.filter((n) => !n.repository.isPrivate).length;
+  out.private.commits = c.totalCommitContributions - out.public.commits;
+  out.private.prs = c.totalPullRequestContributions - out.public.prs;
+  // Whatever is left of the calendar total, including work in repositories the token cannot open (GitHub only gives its count).
+  const counted = c.totalCommitContributions + c.totalPullRequestContributions + out.public.other;
+  out.private.other = Math.max(0, total - counted);
+
+  // Languages: each repo's language mix weighted by your commits to it that month.
+  for (const r of c.commitContributionsByRepository)
+    for (const [name, share] of langShares(r.repository.languages))
+      addTo(out[visibility(r.repository)].languages, name, share * r.contributions.totalCount);
+  return out;
+}
+
+const contributionsOf = (a) => a.commits + a.prs + a.other;
+const bothOf = (m, f) => f(m.public) + f(m.private);
+
 function summarize(raw) {
   const now = new Date(raw.now);
+  const months = monthsBetween(Math.min(...raw.years), now).map((m) => shapeMonth(m, raw.perMonth[m], raw.repos));
+
   const years = raw.years.map((year) => {
-    const c = raw.perYear[year];
-    const months = Array(12).fill(0);
-    for (const w of c.contributionCalendar.weeks)
-      for (const d of w.contributionDays)
-        if (d.date.startsWith(String(year))) months[Number(d.date.slice(5, 7)) - 1] += d.contributionCount;
-
-    // Languages for the year: each repo's language mix weighted by your commits to it that year.
+    const own = months.filter((m) => m.month.startsWith(String(year)));
     const langs = {};
-    for (const r of c.commitContributionsByRepository)
-      for (const [name, share] of langShares(r.repository.languages))
-        langs[name] = (langs[name] || 0) + share * r.contributions.totalCount;
-
-    const stars = raw.repos.reduce(
-      (s, r) => s + r.stargazers.edges.filter((e) => e.starredAt.startsWith(String(year))).length,
-      0,
-    );
-    return {
-      year,
-      contributions: c.contributionCalendar.totalContributions,
-      commits: c.totalCommitContributions,
-      prs: c.totalPullRequestContributions,
-      issues: c.totalIssueContributions,
-      reviews: c.totalPullRequestReviewContributions,
-      reposCreated: c.totalRepositoryContributions,
-      stars,
-      months,
-      lastMonth: year === now.getUTCFullYear() ? now.getUTCMonth() : 11,
-      langs,
-    };
+    for (const m of own) for (const v of VISIBILITIES) for (const [name, w] of Object.entries(m[v].languages)) addTo(langs, name, w);
+    return { year, contributions: sumOf(own, (m) => bothOf(m, contributionsOf)), langs };
   });
 
-  // Overall languages: code size across all your own (non-fork) repos, private included.
+  // Overall languages: code size across all your own (non-fork) repos.
   const overallLangs = {};
-  const langRepos = {}; // how many repositories use each language
+  const langsBy = { public: {}, private: {} };
   for (const r of raw.repos)
     for (const e of r.languages.edges)
       if (!EXCLUDED_LANGS.has(e.node.name)) {
-        overallLangs[e.node.name] = (overallLangs[e.node.name] || 0) + e.size;
-        langRepos[e.node.name] = (langRepos[e.node.name] || 0) + 1;
+        addTo(overallLangs, e.node.name, e.size);
+        addTo(langsBy[visibility(r)], e.node.name, e.size);
       }
 
-  const total = (k) => years.reduce((s, y) => s + y[k], 0);
+  const privateRepos = raw.repos.filter((r) => r.isPrivate);
+  const stars = sumOf(raw.repos, (r) => r.stargazerCount);
+  const privateStars = sumOf(privateRepos, (r) => r.stargazerCount);
   return {
     now,
     since: new Date(raw.createdAt).getUTCFullYear(),
+    months,
     years,
     overall: {
-      contributions: total("contributions"),
-      commits: total("commits"),
-      prs: total("prs"),
-      issues: total("issues"),
-      stars: raw.repos.reduce((s, r) => s + r.stargazerCount, 0),
+      contributions: sumOf(months, (m) => bothOf(m, contributionsOf)),
+      commits: sumOf(months, (m) => bothOf(m, (a) => a.commits)),
+      prs: sumOf(months, (m) => bothOf(m, (a) => a.prs)),
+      issues: sumOf(months, (m) => m.issues),
+      stars,
       repos: raw.repos.length,
-      privateRepos: raw.repos.filter((r) => r.isPrivate).length,
+      privateRepos: privateRepos.length,
+    },
+    byVisibility: {
+      public: { repos: raw.repos.length - privateRepos.length, stars: stars - privateStars, languages: langsBy.public },
+      private: { repos: privateRepos.length, stars: privateStars, languages: langsBy.private },
     },
     overallLangs,
-    langRepos,
   };
 }
 
@@ -426,21 +472,19 @@ async function writeSiteProfile() {
   await writeAll(SITE, { "data/profile.json": JSON.stringify(profile, null, 2) });
 }
 
-// Dates go out as ISO strings; the front end formats them (Luxon).
+// Months go out as raw counts, so the site can add up any range. Dates are ISO strings; the front end formats them (Luxon).
+// Only totals leave this script: never the name of a private repository.
 function siteStats(s, colorMap) {
-  const withRepos = (list) => list.map((l) => (l.other ? l : { ...l, repos: s.langRepos[l.name] ?? 0 }));
+  const round = (langs) => Object.fromEntries(Object.entries(langs).map(([name, w]) => [name, Math.round(w * 100) / 100]));
+  const first = s.months.findIndex((m) => bothOf(m, (a) => contributionsOf(a) + a.stars) > 0);
   return {
     updated: s.now.toISOString(),
     since: s.since,
-    overall: { ...s.overall, years: s.years.length, languages: withRepos(langBreakdown(s.overallLangs, colorMap)) },
-    years: s.years.map((y) => ({
-      year: y.year, contributions: y.contributions, commits: y.commits, prs: y.prs, issues: y.issues,
-      reviews: y.reviews, stars: y.stars,
-      months: y.months.slice(0, y.lastMonth + 1).map((contributions, i) => ({
-        month: `${y.year}-${String(i + 1).padStart(2, "0")}`,
-        contributions,
-      })),
-      languages: langBreakdown(y.langs, colorMap),
+    languageSlots: colorMap,
+    overall: { years: s.years.length, ...s.byVisibility },
+    months: s.months.slice(Math.max(first, 0)).map((m) => ({
+      month: m.month,
+      ...Object.fromEntries(VISIBILITIES.map((v) => [v, { ...m[v], languages: round(m[v].languages) }])),
     })),
   };
 }

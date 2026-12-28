@@ -8,6 +8,8 @@
   --app-border: #343a6e;
   --app-muted: #a9b0d6;
   --app-accent: #a79dff;
+  --app-public: #9184f5;
+  --app-private: #e0701f;
   --app-accent-soft: #4b4699;
   --app-accent2: #ff8fa3;
   --app-good: #3fb950;
@@ -26,6 +28,8 @@
   --app-border: #cfd6ea;
   --app-muted: #50567d;
   --app-accent: #4f3fe0;
+  --app-public: #4f3fe0;
+  --app-private: #e0701f;
   --app-accent-soft: #c9c4ff;
   --app-accent2: #c2264a;
   --app-good: #1a7f37;

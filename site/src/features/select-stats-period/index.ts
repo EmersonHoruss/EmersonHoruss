@@ -1,2 +1,2 @@
-export { useSelectedPeriod } from "./model/useSelectedPeriod";
+export { usePeriod, type Period } from "./model/usePeriod";
 export { PeriodSelector } from "./ui/PeriodSelector";

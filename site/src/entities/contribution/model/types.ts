@@ -1,50 +1,43 @@
 // Shape of public/data/stats.json (written by scripts/generate.mjs).
 
-export interface LanguageShare {
-  name: string;
-  pct: number;
-  /** Fixed categorical color slot (0–7); absent for the folded "Other" entry. */
-  slot?: number;
-  other?: boolean;
-  /** Number of repositories using the language (overall breakdown only). */
-  repos?: number;
+export type Visibility = "public" | "private";
+export type ByVisibility<T> = Record<Visibility, T>;
+
+/** Language name -> weight (bytes of code overall, commits per month). */
+export type LanguageWeights = Record<string, number>;
+
+export interface Activity {
+  commits: number;
+  prs: number;
+  /** Issues, reviews and new repositories. */
+  other: number;
+  stars: number;
+  languages: LanguageWeights;
 }
 
-export interface MonthlyContributions {
+export interface MonthStats extends ByVisibility<Activity> {
   /** ISO month, e.g. "2026-03". */
   month: string;
-  contributions: number;
 }
 
-export interface YearStats {
-  year: number;
-  contributions: number;
-  commits: number;
-  prs: number;
-  issues: number;
-  reviews: number;
-  stars: number;
-  months: MonthlyContributions[];
-  languages: LanguageShare[];
-}
-
-export interface OverallStats {
-  contributions: number;
-  commits: number;
-  prs: number;
-  issues: number;
-  stars: number;
+export interface RepositoryTotals {
   repos: number;
-  privateRepos: number;
+  stars: number;
+  languages: LanguageWeights;
+}
+
+export interface OverallStats extends ByVisibility<RepositoryTotals> {
+  /** Years with any contribution. */
   years: number;
-  languages: LanguageShare[];
 }
 
 export interface Stats {
   /** ISO timestamp of the last data refresh. */
   updated: string;
   since: number;
+  /** Fixed categorical color slot (0–7) per language; the rest fold into "Other". */
+  languageSlots: Record<string, number>;
   overall: OverallStats;
-  /** Newest first. */
-  years: YearStats[];
+  /** Every month from the first contribution to today, oldest first, without gaps. */
+  months: MonthStats[];
 }

@@ -1,7 +1,7 @@
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 370px) minmax(0, 1fr);
+  gap: 26px;
   align-items: start;
 
   @media (max-width: $mantine-breakpoint-md) {
@@ -16,21 +16,42 @@
   font-variant-numeric: tabular-nums;
 }
 
-.rows {
-  margin: 0 0 20px;
+.split {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 6px;
 }
 
-.row {
-  padding: 9px 0;
-  border-top: 1px solid var(--app-border);
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 
-  & dt {
+  & th,
+  & td {
+    padding: 8px 0 8px 10px;
+    text-align: right;
+    font-weight: 400;
+  }
+
+  & th {
     color: var(--app-muted);
   }
 
-  & dd {
-    margin: 0;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+  & th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  & thead th {
+    padding-block: 4px;
+    font-size: 13px;
+  }
+
+  & tbody tr {
+    border-top: 1px solid var(--app-border);
   }
 }

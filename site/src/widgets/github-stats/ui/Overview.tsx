@@ -1,35 +1,52 @@
 import { Card, Group, Text } from "@mantine/core";
-import { LanguageBreakdown, type OverallStats } from "@/entities/contribution";
+import { fullRange, LanguageBreakdown, languageRows, reportFor, VISIBILITIES, VisibilityKey, type Stats } from "@/entities/contribution";
 import { formatNumber } from "@/shared/lib";
 import classes from "./GithubStats.module.css";
 
-/** All-time summary. Stays the same whichever year is selected beside it. */
-export function Overview({ overall }: { overall: OverallStats }) {
-  const { repos, privateRepos } = overall;
+/** All-time summary, split into public and private work. Stays the same whichever period is selected beside it. */
+export function Overview({ stats }: { stats: Stats }) {
+  const { overall } = stats;
+  const range = fullRange(stats);
+  if (!range) return null;
+  const { totals } = reportFor(stats, range);
   const rows = [
-    { label: "Commits", value: overall.commits },
-    { label: "Pull requests", value: overall.prs },
-    { label: "Repositories", value: repos, hint: privateRepos > 0 ? `${repos - privateRepos} public · ${privateRepos} private` : undefined },
-    { label: "Stars", value: overall.stars },
-    { label: "Years active", value: overall.years },
+    { label: "Commits", public: totals.public.commits, private: totals.private.commits },
+    { label: "Pull requests", public: totals.public.prs, private: totals.private.prs },
+    { label: "Repositories", public: overall.public.repos, private: overall.private.repos },
+    { label: "Stars", public: overall.public.stars, private: overall.private.stars },
   ];
   return (
     <Card component="aside" aria-label="All-time stats" data-testid="stats-overview">
       <Text component="h3" fz={17} fw={700} m={0} mb={10}>All time</Text>
-      <Text className={classes.total}>{formatNumber(overall.contributions)}</Text>
-      <Text c="var(--app-muted)" mb={16}>contributions</Text>
-      <dl className={classes.rows}>
-        {rows.map((r) => (
-          <Group key={r.label} justify="space-between" wrap="nowrap" className={classes.row}>
-            <dt>
-              {r.label}
-              {r.hint && <Text fz={12}>{r.hint}</Text>}
-            </dt>
-            <dd>{formatNumber(r.value)}</dd>
-          </Group>
+      <Text className={classes.total}>{formatNumber(totals.public.contributions + totals.private.contributions)}</Text>
+      <Text c="var(--app-muted)" mb={14}>contributions in {overall.years} {overall.years === 1 ? "year" : "years"}</Text>
+      <div className={classes.split} aria-hidden>
+        {VISIBILITIES.map((v) => <span key={v} style={{ flexGrow: totals[v].contributions, background: `var(--app-${v})` }} />)}
+      </div>
+      <Group justify="space-between" mb={14}>
+        {VISIBILITIES.map((v) => (
+          <Group key={v} gap={6}><VisibilityKey of={v} /><b>{formatNumber(totals[v].contributions)}</b></Group>
         ))}
-      </dl>
-      <LanguageBreakdown languages={overall.languages} columns={1} />
+      </Group>
+      <table className={classes.table}>
+        <thead>
+          <tr><th /><th scope="col">Public</th><th scope="col">Private</th><th scope="col">Total</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label}>
+              <th scope="row">{r.label}</th>
+              <td>{formatNumber(r.public)}</td>
+              <td>{formatNumber(r.private)}</td>
+              <td><b>{formatNumber(r.public + r.private)}</b></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Text component="h3" fz={17} fw={700} m={0} mt={18} mb={8}>Languages</Text>
+      <LanguageBreakdown
+        languages={languageRows({ public: overall.public.languages, private: overall.private.languages }, stats.languageSlots)}
+      />
     </Card>
   );
 }

@@ -28,27 +28,60 @@ test("switches between night and day and remembers the choice", async ({ page })
   await expect(html).toHaveAttribute("data-mantine-color-scheme", next);
 });
 
-test("stats keep the all-time overview visible while switching years", async ({ page }) => {
+test("overview splits everything into public and private", async ({ page }) => {
   const overview = page.getByTestId("stats-overview");
-  const view = page.getByTestId("period-view");
-  const selector = page.getByTestId("period-selector");
-
-  await expect(view).toHaveAttribute("data-period", "2026"); // latest year first
-  await expect(selector.getByText("All time")).toHaveCount(0);
-
-  for (const year of ["2025", "2022", "2026"]) {
-    await selector.getByText(year, { exact: true }).click();
-    await expect(view).toHaveAttribute("data-period", year);
-    await expect(view.getByTestId("stat-tile")).toHaveCount(4);
-    await expect(view.getByText(`Languages in ${year}`)).toBeVisible();
-    await expect(overview).toContainText("2,633");
-  }
+  await expect(overview.getByRole("row", { name: /^Repositories/ })).toHaveText(/3\s*1\s*4$/);
+  await expect(overview.getByRole("row", { name: /^Stars/ })).toHaveText(/3\s*1\s*4$/);
+  expect(await overview.getByTestId("language-legend-item").count()).toBeGreaterThan(1);
 });
 
-test("overview counts private repositories and lists languages", async ({ page }) => {
-  const overview = page.getByTestId("stats-overview");
-  await expect(overview).toContainText("3 public · 1 private");
-  expect(await overview.getByTestId("language-legend-item").count()).toBeGreaterThan(1);
+test("selected period: every number, stars included, shows its public and private part", async ({ page }) => {
+  const view = page.getByTestId("period-view");
+  await expect(view).toHaveAttribute("data-period", "12m");
+  const tiles = view.getByTestId("stat-tile");
+  await expect(tiles).toHaveCount(4);
+  for (const tile of await tiles.all()) {
+    const [total, , pub, priv] = (await tile.innerText()).split(/\n+/).map((t) => Number(t.replace(/\D/g, "")));
+    expect(pub + priv).toBe(total);
+  }
+  await expect(tiles.filter({ hasText: "Stars earned" })).toContainText(/1 public\s*1 private/);
+});
+
+test("hovering a bar shows commits and pull requests by visibility", async ({ page }) => {
+  const chart = page.getByTestId("period-view").locator(".recharts-surface").first();
+  await chart.scrollIntoViewIfNeeded();
+  await chart.hover();
+  const tooltip = page.getByTestId("chart-tooltip");
+  await expect(tooltip).toBeVisible();
+  for (const text of ["Commits", "PRs", "Public", "Private", "2026"]) await expect(tooltip).toContainText(text);
+});
+
+test("period list offers shortcuts and every year; long periods are drawn per year", async ({ page }) => {
+  const view = page.getByTestId("period-view");
+  const overview = await page.getByTestId("stats-overview").innerText();
+  const pick = async (name: string) => {
+    await page.getByRole("combobox", { name: "Period" }).click();
+    await page.getByRole("option", { name, exact: true }).click();
+  };
+
+  await pick("2024");
+  await expect(view).toHaveAttribute("data-period", "2024");
+  await expect(view).toContainText("Contributions per month");
+  await expect(page.getByRole("button", { name: "Date range" })).toContainText("Jan 2024 – Dec 2024");
+
+  await pick("All time");
+  await expect(view).toContainText("Contributions per year");
+  expect(await page.getByTestId("stats-overview").innerText()).toBe(overview); // the overview never changes
+});
+
+test("any range of months can be picked in the calendar", async ({ page }) => {
+  await page.getByRole("button", { name: "Date range" }).click();
+  const month = (name: string) => page.getByRole("dialog").getByRole("button", { name, exact: true });
+  await month("Mar").click();
+  await month("Aug").click();
+  await expect(page.getByTestId("period-view")).toHaveAttribute("data-period", "custom");
+  await expect(page.getByRole("button", { name: "Date range" })).toContainText("Mar 2026 – Aug 2026");
+  await expect(page.getByRole("combobox", { name: "Period" })).toHaveValue("Custom range");
 });
 
 test("shows the last public push live from GitHub", async ({ page }) => {
