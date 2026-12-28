@@ -25,17 +25,6 @@
   }
 }
 
-.now {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 0 9px;
-  border: 1px solid var(--app-good);
-  border-radius: 99px;
-  color: var(--app-good);
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .highlight {
   &::marker {
     color: var(--app-accent);

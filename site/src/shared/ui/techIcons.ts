@@ -1,6 +1,7 @@
 import type { IconType } from "react-icons";
 import { DiMsqlServer } from "react-icons/di";
 import { FaAws, FaJava } from "react-icons/fa6";
+import { GrOracle } from "react-icons/gr";
 import {
   SiAngular, SiCapacitor, SiClaude, SiDocker, SiDotnet, SiFirebase, SiGit, SiGithubactions, SiGraphql, SiJsonwebtokens,
   SiLinux, SiMongodb, SiMui, SiMysql, SiNestjs, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPrisma, SiPwa, SiPython, SiRailway,
@@ -48,6 +49,8 @@ const TECH_ICONS: Record<string, TechIcon> = {
   "prisma": { icon: SiPrisma, color: "light-dark(#2d3748, #c3cbe0)" },
   "aws": { icon: FaAws, color: "light-dark(#c96f00, #ff9900)" },
   "azure": { icon: VscAzure, color: "#0a84d8" },
+  "oracle": { icon: GrOracle, color: "light-dark(#c74634, #f0705c)" },
+  "full stack": { icon: TbCode, color: ACCENT },
   "firebase": { icon: SiFirebase, color: "light-dark(#dd2c00, #ffca28)" },
   "docker": { icon: SiDocker, color: "#2496ed" },
   "openai api": { icon: TbBrandOpenai },

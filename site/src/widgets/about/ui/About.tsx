@@ -1,14 +1,8 @@
 import { Text } from "@mantine/core";
 import type { Fact, Profile } from "@/entities/profile";
 import { hoursBetweenZones } from "@/shared/lib";
-import { Reveal, Section, TechList } from "@/shared/ui";
+import { Highlighted, Reveal, Section, TechList } from "@/shared/ui";
 import classes from "./About.module.css";
-
-function Statement({ text, highlight }: { text: string; highlight: string }) {
-  const [before, after] = text.split(highlight);
-  if (after === undefined) return text;
-  return <>{before}<em>{highlight}</em>{after}</>;
-}
 
 /** Peru has no daylight saving and New York does, so the distance changes during the year. */
 function factDetail({ detail, timeZone }: Fact) {
@@ -23,7 +17,7 @@ export function About({ profile: { about, skills } }: { profile: Profile }) {
     <Section id="about" title="About me">
       <Reveal>
         <div className={classes.intro}>
-          <p className={classes.statement}><Statement text={about.statement} highlight={about.highlight} /></p>
+          <p className={classes.statement}><Highlighted text={about.statement} highlight={about.highlight} /></p>
           <div className={classes.paragraphs}>
             {about.paragraphs.map((p) => <p key={p}>{p}</p>)}
           </div>

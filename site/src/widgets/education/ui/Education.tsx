@@ -1,29 +1,32 @@
-import { Card, SimpleGrid, Text } from "@mantine/core";
-import type { School } from "@/entities/profile";
-import { Reveal, Section, TagList } from "@/shared/ui";
+import { Text } from "@mantine/core";
+import type { Certification, School } from "@/entities/profile";
+import { Highlighted, NowPill, Reveal, Section } from "@/shared/ui";
+import { Certifications } from "./Certifications";
+import classes from "./Education.module.css";
 
-export function Education({ schools, certifications }: { schools: School[]; certifications: string[] }) {
+/** One row per degree and a last one with the certificates, so the list can grow without a new design. */
+export function Education({ schools, certifications }: { schools: School[]; certifications: Certification[] }) {
   return (
     <Section id="education" title="Education">
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={20}>
-        {schools.map((s) => (
-          <Reveal key={s.title}>
-            <Card h="100%" data-testid="school">
-              <Text fz={13} fw={700} tt="uppercase" lts="0.07em" c={s.current ? "var(--app-accent)" : "var(--app-muted)"}>
-                {s.dates}
-              </Text>
-              <Text component="h3" fz={20} fw={700} mt={6} mb={4}>{s.title}</Text>
-              <Text fw={600} c="var(--app-accent2)">{s.school}</Text>
-              <Text c="var(--app-muted)" mt={10}>{s.note}</Text>
-            </Card>
-          </Reveal>
-        ))}
-      </SimpleGrid>
       <Reveal>
-        <Text fz={13} fw={700} tt="uppercase" lts="0.08em" c="var(--app-muted)" mt={36} mb={14} component="h3">
-          Certifications &amp; courses
-        </Text>
-        <TagList items={certifications.map((c) => `✓ ${c}`)} label="Certifications" />
+        <div className={classes.list}>
+          {schools.map((s) => (
+            <div key={s.title} className={classes.school} data-testid="school">
+              <Text fz={15} c="var(--app-muted)">{s.dates}{s.current && <NowPill />}</Text>
+              <div>
+                <Text component="h3" fz={21} fw={700} lh={1.25} m={0}>{s.title}</Text>
+                <Text fw={600} c="var(--app-accent)">{s.school}</Text>
+              </div>
+              <p className={classes.note}><Highlighted text={s.note} highlight={s.highlight} /></p>
+            </div>
+          ))}
+          {certifications.length > 0 && (
+            <div className={classes.certifications}>
+              <Text component="h3" fz={15} fw={400} c="var(--app-muted)" m={0}>Certifications and courses</Text>
+              <Certifications items={certifications} />
+            </div>
+          )}
+        </div>
       </Reveal>
     </Section>
   );

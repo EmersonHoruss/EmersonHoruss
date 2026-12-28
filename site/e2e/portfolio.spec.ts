@@ -199,6 +199,22 @@ test("about me says how far Peru is from New York, daylight saving included", as
   await expect(about.getByRole("list")).toHaveCount(4); // every technology group is still there
 });
 
+test("education lists every certificate, and hides the rest behind a button when there are many", async ({ page }) => {
+  const certificates = page.getByTestId("certificate");
+  await expect(certificates).toHaveCount(3);
+  await expect(page.locator("#education").getByRole("button")).toHaveCount(0);
+
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await mockData(page, { certificationCount: 9 });
+  await page.reload();
+  await expect(certificates).toHaveCount(6);
+  await expect(certificates.first().getByRole("link", { name: /Certificate 1/ })).toHaveAttribute("href", "https://example.com/verify");
+  await page.getByRole("button", { name: "Show all 9" }).click();
+  await expect(certificates).toHaveCount(9);
+  await page.getByRole("button", { name: "Show fewer" }).click();
+  await expect(certificates).toHaveCount(6);
+});
+
 test("contact links are icons that reveal their value on hover", async ({ page }) => {
   const social = page.locator("#top").getByRole("navigation", { name: "Social links" });
   await expect(social).toHaveText("");

@@ -100,6 +100,18 @@ export interface School {
   dates: string;
   current?: boolean;
   note: string;
+  /** Words of the note in bold. */
+  highlight?: string;
+}
+
+export interface Certification {
+  title: string;
+  issuer: string;
+  kind: "Certification" | "Course";
+  /** Name of a technology icon. */
+  icon?: string;
+  /** Page where the certificate can be verified. */
+  url?: string;
 }
 
 export interface Profile {
@@ -116,5 +128,5 @@ export interface Profile {
   projects: Project[];
   experience: Job[];
   education: School[];
-  certifications: string[];
+  certifications: Certification[];
 }

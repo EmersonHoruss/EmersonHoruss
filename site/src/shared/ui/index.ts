@@ -1,3 +1,5 @@
+export { Highlighted } from "./Highlighted";
+export { NowPill } from "./NowPill";
 export { Reveal } from "./Reveal";
 export { Section } from "./Section";
 export { TagList } from "./TagList";

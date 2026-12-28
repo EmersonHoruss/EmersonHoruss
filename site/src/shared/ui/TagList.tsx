@@ -7,7 +7,7 @@ interface TagListProps {
   label?: string;
 }
 
-/** A wrapping row of pill-shaped tags (tech stack, certifications, interests…). */
+/** A wrapping row of pill-shaped tags (interests, topics…). */
 export function TagList({ items, size = "lg", variant = "default", label }: TagListProps) {
   return (
     <Group gap={8} component="ul" aria-label={label} style={{ listStyle: "none", padding: 0, margin: 0 }}>
