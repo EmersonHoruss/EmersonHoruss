@@ -63,6 +63,11 @@ test("in Spanish nothing moves in the project card, and the menu fits next to th
   await page.setViewportSize({ width: 1000, height: 800 }); // the narrowest width with the whole menu
   const header = page.getByRole("banner");
   expect(await header.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
-  const heights = await header.locator("nav a").evaluateAll((links) => new Set(links.map((l) => l.getBoundingClientRect().height)).size);
-  expect(heights, "every link in one line").toBe(1);
+  const cut = await header.locator("nav a, button, a[download]").evaluateAll((all) => all.filter((e) => {
+    const [box, bar] = [e.getBoundingClientRect(), e.closest("header")!.getBoundingClientRect()];
+    return box.top < bar.top || box.bottom > bar.bottom || box.right > bar.right;
+  }).length);
+  expect(cut, "parts of the header out of it").toBe(0);
+  const lines = await header.locator("nav a").evaluateAll((links) => new Set(links.map((l) => l.getBoundingClientRect().top)).size);
+  expect(lines, "every link in the same line").toBe(1);
 });

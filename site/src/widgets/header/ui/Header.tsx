@@ -14,14 +14,14 @@ export function Header({ cv }: { cv?: string }) {
         <Anchor href="#top" className={classes.brand} aria-label={texts.top}>
           &lt;EP<span>/</span>&gt;
         </Anchor>
-        <Group component="nav" aria-label={texts.sections} gap={22} visibleFrom="md">
+        <Group component="nav" aria-label={texts.sections} gap="clamp(12px, 4vw - 26px, 22px)" wrap="nowrap" visibleFrom="md">
           {SECTIONS.map((id) => (
             <Anchor key={id} href={`#${id}`} className={classes.link}>
               {texts.nav[id]}
             </Anchor>
           ))}
         </Group>
-        <Group gap={10} ml="auto">
+        <Group gap={10} ml="auto" wrap="nowrap">
           <LanguageSwitch />
           <ThemeToggle />
           {cv && <DownloadCvButton cv={cv} size="sm" visibleFrom="xs" />}

@@ -3,15 +3,16 @@
   bottom: 0;
   z-index: 50;
   flex-shrink: 0;
-  display: flex;
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: var(--app-bottom-nav);
+  padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
   background: var(--app-bg);
   border-top: 1px solid var(--app-border);
   box-shadow: 0 2px 0 var(--app-bg); /* covers the thin line some screens leave below it */
 }
 
 .item {
-  flex: 1 1 auto; /* longer names get more room */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -25,7 +26,7 @@
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 
-  &[aria-current] {
+  &:is([aria-current], [data-current]) {
     color: var(--app-accent);
     font-weight: 700;
   }
@@ -40,21 +41,20 @@
 .icon {
   display: grid;
   place-items: center;
-  width: 52px;
+  width: 44px;
   height: 30px;
   border-radius: 15px;
   transition: background-color 0.2s;
 
-  .item[aria-current] & {
+  .item:is([aria-current], [data-current]) & {
     background: var(--app-soft);
   }
 }
 
 /* A phone on its side has little height: icon and name share the line. */
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 640px) {
   .bar {
-    padding-top: 2px;
-    padding-bottom: calc(2px + env(safe-area-inset-bottom));
+    padding-block: 2px calc(2px + env(safe-area-inset-bottom));
   }
 
   .item {

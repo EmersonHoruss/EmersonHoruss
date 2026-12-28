@@ -72,10 +72,10 @@ test("in Spanish the page also fits the phone and the project card stays in plac
 
 test("the menu is always at the bottom, goes to each section and marks it, in every language", async ({ page }) => {
   const nav = page.getByTestId("bottom-nav");
-  await expect(nav.locator("[aria-current]")).toHaveCount(0); // at the top of the page
+  await expect(nav.locator("[aria-current]")).toHaveText("Home");
   for (const language of ["English", "Español"] as const) {
     await switchLanguage(page, language);
-    for (const id of ["about", "projects", "stats", "experience", "education"]) {
+    for (const id of ["about", "projects", "experience"]) {
       const link = nav.locator(`a[href="#${id}"]`);
       await link.tap();
       await expect(link).toHaveAttribute("aria-current", "true");
@@ -84,6 +84,9 @@ test("the menu is always at the bottom, goes to each section and marks it, in ev
       const box = (await nav.boundingBox())!;
       expect(Math.round(box.y + box.height)).toBe(page.viewportSize()!.height);
     }
+    await nav.locator('a[href="#top"]').tap();
+    await expect(nav.locator("[aria-current]")).toHaveAttribute("href", "#top");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     const cut = await nav.locator("a").evaluateAll((links) => links.filter((l) => l.scrollWidth > l.clientWidth).length);
     expect(cut, "names that do not fit").toBe(0);
   }
@@ -97,5 +100,44 @@ test("the narrowest phones fit the page and see both bars whole", async ({ page 
     await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(320);
     const cut = await page.getByTestId("bottom-nav").locator("a").evaluateAll((links) => links.filter((l) => l.scrollWidth > l.clientWidth).length);
     expect(cut, "names that do not fit").toBe(0);
+    const address = page.getByTestId("message-card").getByText("peralesvillanuevaemerson@gmail.com");
+    expect((await address.boundingBox())!.height, "the address in one line").toBeLessThan(30);
   }
+});
+
+test("More opens the other sections, from the menu to the middle of the screen", async ({ page }) => {
+  const nav = page.getByTestId("bottom-nav");
+  const more = nav.getByRole("button", { name: "More" });
+  const panel = page.getByRole("dialog");
+  const height = page.viewportSize()!.height;
+  await expect(nav.locator("a, button")).toHaveCount(5);
+
+  for (const name of ["Stats", "Education", "Contact"]) {
+    await more.tap();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await expect.poll(async () => Math.round((await panel.boundingBox())!.y)).toBe(Math.round(height / 2));
+    expect(Math.round((await panel.boundingBox())!.y + (await panel.boundingBox())!.height)).toBe(Math.round((await nav.boundingBox())!.y));
+    await panel.getByRole("link", { name }).tap();
+    await expect(panel).toBeHidden();
+    await expect(page.locator(`#${name.toLowerCase()}-title`)).toBeInViewport();
+    await expect(more).toHaveAttribute("data-current", "true");
+  }
+
+  await more.tap(); // a second tap closes it, and so does going to another section
+  await expect(panel).toBeVisible();
+  await more.tap();
+  await expect(panel).toBeHidden();
+  await more.tap();
+  await nav.getByRole("link", { name: "Projects" }).tap();
+  await expect(panel).toBeHidden();
+  await expect(page.locator("#projects-title")).toBeInViewport();
+});
+
+test("with little height, the panel of More scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await page.getByTestId("bottom-nav").getByRole("button", { name: "More" }).tap();
+  const list = page.getByTestId("more-sections");
+  expect(await list.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+  await list.getByRole("link", { name: "Contact" }).tap();
+  await expect(page.locator("#contact-title")).toBeInViewport();
 });

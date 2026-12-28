@@ -4,6 +4,7 @@ import { useProfile } from "@/entities/profile";
 import { useTexts } from "@/shared/i18n";
 import { useScrollToHash } from "@/shared/lib";
 import { About } from "@/widgets/about";
+import { Contact } from "@/widgets/contact";
 import { Education } from "@/widgets/education";
 import { ExperienceTimeline } from "@/widgets/experience";
 import { Footer } from "@/widgets/footer";
@@ -57,8 +58,9 @@ export function HomePage() {
           </Suspense>
           <ExperienceTimeline jobs={p.experience} />
           <Education schools={p.education} certifications={p.certifications} />
+          <Contact links={p.links} />
         </main>
-        <Footer links={p.links} interests={p.interests} />
+        <Footer interests={p.interests} />
       </div>
       <BottomNav />
     </div>

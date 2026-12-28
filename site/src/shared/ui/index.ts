@@ -1,5 +1,6 @@
 export { Highlighted } from "./Highlighted";
 export { NowPill } from "./NowPill";
+export { OptionButton } from "./OptionButton";
 export { Pager } from "./Pager";
 export { Reveal } from "./Reveal";
 export { Section } from "./Section";

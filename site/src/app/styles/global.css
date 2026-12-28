@@ -47,8 +47,16 @@ html {
 }
 
 /* Below this width the menu is at the bottom (62em is Mantine's "md"). */
+:root {
+  --app-bottom-nav: calc(66px + env(safe-area-inset-bottom));
+
+  @media (max-height: 480px) and (min-width: 640px) {
+    --app-bottom-nav: calc(40px + env(safe-area-inset-bottom)); /* a phone on its side */
+  }
+}
+
 @media (max-width: 61.99em) {
-  html { scroll-padding-bottom: 80px; }
+  html { scroll-padding-bottom: calc(var(--app-bottom-nav) + 14px); }
 }
 
 body {

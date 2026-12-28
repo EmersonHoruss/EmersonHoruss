@@ -1,7 +1,8 @@
-import { Highlight, Text, TextInput, UnstyledButton } from "@mantine/core";
+import { Highlight, Text, TextInput } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import type { Project } from "@/entities/profile";
 import { useTexts } from "@/shared/i18n";
+import { OptionButton } from "@/shared/ui";
 import classes from "./ProjectsShowcase.module.css";
 import { StatusPill } from "./StatusPill";
 
@@ -34,17 +35,17 @@ export function ProjectList({ projects, selectedId, query, terms, onQuery, onSel
       </Text>
       <div className={classes.list} data-testid="project-list">
         {projects.map((p) => (
-          <UnstyledButton
+          <OptionButton
             key={p.id}
             className={classes.option}
-            aria-pressed={p.id === selectedId}
+            selected={p.id === selectedId}
             onClick={() => onSelect(p.id)}
             data-testid="project-option"
           >
             <StatusPill project={p} />
             <Highlight highlight={terms} fz={18} fw={700} lh={1.25} component="span">{p.name}</Highlight>
             <Highlight highlight={terms} fz={14} c="var(--app-muted)" component="span">{p.kind}</Highlight>
-          </UnstyledButton>
+          </OptionButton>
         ))}
       </div>
     </div>

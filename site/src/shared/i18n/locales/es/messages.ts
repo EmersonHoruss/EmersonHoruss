@@ -6,7 +6,7 @@ export const messages: Messages = {
   common: { now: "Ahora", previous: "Anterior", next: "Siguiente", position: (n, count) => `${n} de ${count}`, close: "Cerrar ventana" },
   theme: { toDay: "Cambiar a modo día", toNight: "Cambiar a modo noche" },
   cv: { download: "Descargar CV" },
-  contact: { title: "Redes y contacto", phone: "Teléfono" },
+  social: { title: "Redes y contacto", phone: "Teléfono" },
   home: {
     documentTitle: "Emerson Perales — Desarrollador Full Stack enfocado en IA",
     loading: "Cargando",
@@ -14,7 +14,8 @@ export const messages: Messages = {
   },
   header: {
     top: "Volver arriba", sections: "Secciones",
-    nav: { about: "Sobre mí", projects: "Proyectos", stats: "Estadísticas", experience: "Experiencia", education: "Educación" },
+    nav: { top: "Inicio", about: "Sobre mí", projects: "Proyectos", stats: "Estadísticas", experience: "Experiencia", education: "Educación", contact: "Contacto" },
+    more: "Más", moreSections: "Más secciones",
   },
   hero: { layers: "En qué trabajo", email: "Escríbeme", journey: "Mi camino con la IA" },
   about: {
@@ -94,8 +95,33 @@ export const messages: Messages = {
     verify: "Verificar",
     verifyCertificate: "Verificar certificado",
   },
+  contact: {
+    title: "Contacto",
+    subtitle: "Construyamos algo.",
+    question: "¿Qué te trae por aquí?",
+    elsewhere: "O encuéntrame aquí",
+    to: "Para", subject: "Asunto", message: "Mensaje",
+    open: "Abrir en mi correo", copy: "Copiar mensaje", copied: "Copiado",
+    reasons: {
+      job: {
+        label: "Un puesto de trabajo",
+        subject: "Puesto de trabajo",
+        body: "Hola, Emerson:\n\nVi tu portafolio y me gustaría conversar sobre un puesto de trabajo.\n\nEmpresa:\nPuesto:\nUbicación o remoto:\n\n¿Cuándo podríamos hablar?",
+      },
+      project: {
+        label: "Un proyecto freelance",
+        subject: "Proyecto freelance",
+        body: "Hola, Emerson:\n\nTengo un proyecto y me gustaría contar con tu ayuda.\n\nQué debe hacer:\nPara cuándo lo necesito:\n\n¿Cuándo podríamos hablar?",
+      },
+      hello: {
+        label: "Solo saludar",
+        subject: "Saludos desde tu portafolio",
+        body: "Hola, Emerson:\n\nEncontré tu portafolio y quería saludarte.",
+      },
+    },
+  },
   footer: {
-    title: "Construyamos algo.", exploring: "Ahora estoy explorando:", interests: "Intereses",
+    exploring: "Ahora estoy explorando:", interests: "Intereses",
     builtWith: "Hecho con React, Mantine y Vite · estadísticas actualizadas cada día",
   },
 };

@@ -5,12 +5,15 @@ import { SECTIONS, type SectionId } from "./sections";
 const READING_LINE = 0.4;
 
 const findActive = (): SectionId | undefined =>
-  [...SECTIONS].reverse().find((id) => {
-    const top = document.getElementById(id)?.getBoundingClientRect().top; // a section may still be loading
-    return top !== undefined && top <= window.innerHeight * READING_LINE;
+  [...SECTIONS].reverse().find((id, i) => {
+    const box = document.getElementById(id)?.getBoundingClientRect(); // a section may still be loading
+    if (!box) return false;
+    // On tall screens the page ends before the last section gets that high: seeing it whole is enough.
+    const isLastInSight = i === 0 && box.bottom <= window.innerHeight;
+    return isLastInSight || box.top <= window.innerHeight * READING_LINE;
   });
 
-/** The section on screen, or undefined at the top of the page. */
+/** The section on screen, or undefined while the page loads. */
 export function useActiveSection(): SectionId | undefined {
   const [active, setActive] = useState<SectionId>();
   useEffect(() => {

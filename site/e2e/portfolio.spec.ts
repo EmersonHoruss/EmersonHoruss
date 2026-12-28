@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test("renders every section", async ({ page }) => {
   await expect(page).toHaveTitle(/Emerson/);
-  for (const id of ["about", "projects", "stats", "experience", "education"]) {
+  for (const id of ["about", "projects", "stats", "experience", "education", "contact"]) {
     await expect(page.locator(`section#${id}`)).toBeVisible();
   }
   await expect(page.getByTestId("job").filter({ visible: true })).toContainText("Adysa"); // the current job
@@ -347,4 +347,6 @@ test("the page scrolls below the header: nothing goes behind it, scrollbar inclu
   await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Education" }).click();
   await expect(page.getByRole("heading", { name: "Education", exact: true })).toBeInViewport();
   expect((await page.getByRole("banner").boundingBox())!.y).toBe(0);
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Home" }).click();
+  await expect.poll(() => content.evaluate((e) => e.scrollTop)).toBe(0);
 });

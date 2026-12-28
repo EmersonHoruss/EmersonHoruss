@@ -25,7 +25,7 @@ const ITEMS: ContactItem[] = [
 const displayValue = (value: string) => value.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 export function SocialLinks({ links }: { links: Links }) {
-  const texts = useTexts("contact");
+  const texts = useTexts("social");
   return (
     <Group gap={10} component="nav" aria-label={texts.title}>
       {ITEMS.map(({ key, name, icon: Icon, color, href }) => {

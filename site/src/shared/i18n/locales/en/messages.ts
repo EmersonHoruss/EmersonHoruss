@@ -6,7 +6,7 @@ export const messages = {
   common: { now: "Now", previous: "Previous", next: "Next", position: (n: number, count: number) => `${n} of ${count}`, close: "Close window" },
   theme: { toDay: "Switch to day mode", toNight: "Switch to night mode" },
   cv: { download: "Download CV" },
-  contact: { title: "Social links", phone: "Phone" },
+  social: { title: "Social links", phone: "Phone" },
   home: {
     documentTitle: "Emerson Perales — Full Stack Developer focused on AI",
     loading: "Loading",
@@ -14,7 +14,8 @@ export const messages = {
   },
   header: {
     top: "Back to top", sections: "Sections",
-    nav: { about: "About", projects: "Projects", stats: "Stats", experience: "Experience", education: "Education" },
+    nav: { top: "Home", about: "About", projects: "Projects", stats: "Stats", experience: "Experience", education: "Education", contact: "Contact" },
+    more: "More", moreSections: "More sections",
   },
   hero: { layers: "What I work on", email: "Email me", journey: "My path with AI" },
   about: {
@@ -94,8 +95,33 @@ export const messages = {
     verify: "Verify",
     verifyCertificate: "Verify certificate",
   },
+  contact: {
+    title: "Contact",
+    subtitle: "Let's build something.",
+    question: "What brings you here?",
+    elsewhere: "Or find me here",
+    to: "To", subject: "Subject", message: "Message",
+    open: "Open in my email", copy: "Copy message", copied: "Copied",
+    reasons: {
+      job: {
+        label: "A full-time role",
+        subject: "Full-time role",
+        body: "Hi Emerson,\n\nI saw your portfolio and I'd like to talk about a full-time role.\n\nCompany:\nRole:\nLocation or remote:\n\nWhen could we talk?",
+      },
+      project: {
+        label: "A freelance project",
+        subject: "Freelance project",
+        body: "Hi Emerson,\n\nI have a project and I'd like your help.\n\nWhat it should do:\nWhen I need it:\n\nWhen could we talk?",
+      },
+      hello: {
+        label: "Just saying hi",
+        subject: "Hi from your portfolio",
+        body: "Hi Emerson,\n\nI came across your portfolio and wanted to say hi.",
+      },
+    },
+  },
   footer: {
-    title: "Let's build something.", exploring: "Currently exploring:", interests: "Interests",
+    exploring: "Currently exploring:", interests: "Interests",
     builtWith: "Built with React, Mantine & Vite · stats updated daily",
   },
 };

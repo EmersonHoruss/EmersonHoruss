@@ -1,28 +1,18 @@
-import { Box, Container, Group, Stack, Text } from "@mantine/core";
-import { SocialLinks, type Links } from "@/entities/profile";
+import { Box, Container, Group, Text } from "@mantine/core";
 import { useTexts } from "@/shared/i18n";
 import { TagList } from "@/shared/ui";
 
-export function Footer({ links, interests }: { links: Links; interests: string[] }) {
+/** Closes the page; the ways to get in touch are in the contact section, right above. */
+export function Footer({ interests }: { interests: string[] }) {
   const texts = useTexts("footer");
   return (
-    <Box component="footer" mt={48} py={48} bg="var(--app-surface)" style={{ borderTop: "1px solid var(--app-border)" }}>
+    <Box component="footer" py={28} bg="var(--app-surface)" style={{ borderTop: "1px solid var(--app-border)" }}>
       <Container size="lg">
-        <Group justify="space-between" align="flex-start" gap={28}>
-          <Stack gap={10} maw={560}>
-            <Text fz={22} fw={800}>
-              {texts.title}
-            </Text>
-            <Text c="var(--app-muted)">{texts.exploring}</Text>
-            <TagList items={interests} variant="outline" size="md" label={texts.interests} />
-          </Stack>
-          <Stack gap={14}>
-            <SocialLinks links={links} />
-            <Text ff="monospace" fz={12} c="var(--app-muted)">
-              {texts.builtWith}
-            </Text>
-          </Stack>
+        <Group gap={12}>
+          <Text fz={15} c="var(--app-muted)">{texts.exploring}</Text>
+          <TagList items={interests} variant="outline" size="md" label={texts.interests} />
         </Group>
+        <Text ff="monospace" fz={12} c="var(--app-muted)" mt={16}>{texts.builtWith}</Text>
       </Container>
     </Box>
   );
