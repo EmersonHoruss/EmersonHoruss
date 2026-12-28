@@ -88,3 +88,14 @@ test("the menu is always at the bottom, goes to each section and marks it, in ev
     expect(cut, "names that do not fit").toBe(0);
   }
 });
+
+test("the narrowest phones fit the page and see both bars whole", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  for (const language of ["English", "Español"] as const) {
+    await switchLanguage(page, language);
+    // Wider content makes the browser zoom out, so the window ends up larger than the screen.
+    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(320);
+    const cut = await page.getByTestId("bottom-nav").locator("a").evaluateAll((links) => links.filter((l) => l.scrollWidth > l.clientWidth).length);
+    expect(cut, "names that do not fit").toBe(0);
+  }
+});

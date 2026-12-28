@@ -20,7 +20,7 @@
   height: calc(var(--paper) / 1.42 + var(--step) * (var(--papers) - 1) + 24px);
 
   @media (max-width: $mantine-breakpoint-sm) {
-    --paper: 222px;
+    --paper: min(222px, 60vw);
     --step: 27px;
   }
 }
