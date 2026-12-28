@@ -69,3 +69,22 @@ test("in Spanish the page also fits the phone and the project card stays in plac
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await expectSteadyCard(page);
 });
+
+test("the menu is always at the bottom, goes to each section and marks it, in every language", async ({ page }) => {
+  const nav = page.getByTestId("bottom-nav");
+  await expect(nav.locator("[aria-current]")).toHaveCount(0); // at the top of the page
+  for (const language of ["English", "Español"] as const) {
+    await switchLanguage(page, language);
+    for (const id of ["about", "projects", "stats", "experience", "education"]) {
+      const link = nav.locator(`a[href="#${id}"]`);
+      await link.tap();
+      await expect(link).toHaveAttribute("aria-current", "true");
+      await expect(nav.locator("[aria-current]")).toHaveCount(1);
+      await expect(page.locator(`#${id}-title`)).toBeInViewport();
+      const box = (await nav.boundingBox())!;
+      expect(Math.round(box.y + box.height)).toBe(page.viewportSize()!.height);
+    }
+    const cut = await nav.locator("a").evaluateAll((links) => links.filter((l) => l.scrollWidth > l.clientWidth).length);
+    expect(cut, "names that do not fit").toBe(0);
+  }
+});

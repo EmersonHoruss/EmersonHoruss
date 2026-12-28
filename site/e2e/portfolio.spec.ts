@@ -333,3 +333,18 @@ test("every window looks the same", async ({ page }) => {
   }
   expect([...looks]).toHaveLength(1);
 });
+
+test("the page scrolls below the header: nothing goes behind it, scrollbar included", async ({ page }) => {
+  const header = (await page.getByRole("banner").boundingBox())!;
+  const content = page.getByTestId("content");
+  const box = (await content.boundingBox())!;
+  expect(header.y).toBe(0);
+  expect(box.y).toBe(header.height); // the box that has the scrollbar starts where the header ends
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBe(0); // the page itself has none
+
+  await page.keyboard.press("PageDown"); // without a click before
+  await expect.poll(() => content.evaluate((e) => e.scrollTop)).toBeGreaterThan(200);
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Education" }).click();
+  await expect(page.getByRole("heading", { name: "Education", exact: true })).toBeInViewport();
+  expect((await page.getByRole("banner").boundingBox())!.y).toBe(0);
+});

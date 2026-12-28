@@ -1,5 +1,5 @@
 import { Center, Container, Loader, Skeleton, Text } from "@mantine/core";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { useProfile } from "@/entities/profile";
 import { useTexts } from "@/shared/i18n";
 import { useScrollToHash } from "@/shared/lib";
@@ -7,9 +7,10 @@ import { About } from "@/widgets/about";
 import { Education } from "@/widgets/education";
 import { ExperienceTimeline } from "@/widgets/experience";
 import { Footer } from "@/widgets/footer";
-import { Header } from "@/widgets/header";
+import { BottomNav, Header } from "@/widgets/header";
 import { Hero } from "@/widgets/hero";
 import { ProjectsShowcase } from "@/widgets/projects-showcase";
+import classes from "./HomePage.module.css";
 
 // Charts are the heaviest dependency: load the stats section in its own chunk.
 const GithubStats = lazy(() => import("@/widgets/github-stats").then((m) => ({ default: m.GithubStats })));
@@ -20,7 +21,13 @@ export function HomePage() {
   useEffect(() => {
     document.title = texts.documentTitle;
   }, [texts]);
-  useScrollToHash(profile.status === "success");
+  const ready = profile.status === "success";
+  const content = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLElement>(null);
+  useScrollToHash(ready, main);
+  useEffect(() => {
+    if (ready) content.current?.focus({ preventScroll: true }); // the arrow and page keys scroll right away
+  }, [ready]);
 
   if (profile.status === "loading")
     return (
@@ -38,19 +45,22 @@ export function HomePage() {
 
   const p = profile.data;
   return (
-    <>
+    <div className={classes.page}>
       <Header cv={p.cv} />
-      <main id="main">
-        <Hero profile={p} />
-        <About profile={p} />
-        <ProjectsShowcase projects={p.projects} />
-        <Suspense fallback={<Container size="lg" py={64}><Skeleton h={480} radius="lg" /></Container>}>
-          <GithubStats />
-        </Suspense>
-        <ExperienceTimeline jobs={p.experience} />
-        <Education schools={p.education} certifications={p.certifications} />
-      </main>
-      <Footer links={p.links} interests={p.interests} />
-    </>
+      <div ref={content} className={classes.content} tabIndex={-1} data-testid="content">
+        <main id="main" ref={main}>
+          <Hero profile={p} />
+          <About profile={p} />
+          <ProjectsShowcase projects={p.projects} />
+          <Suspense fallback={<Container size="lg" py={64}><Skeleton h={480} radius="lg" /></Container>}>
+            <GithubStats />
+          </Suspense>
+          <ExperienceTimeline jobs={p.experience} />
+          <Education schools={p.education} certifications={p.certifications} />
+        </main>
+        <Footer links={p.links} interests={p.interests} />
+      </div>
+      <BottomNav />
+    </div>
   );
 }

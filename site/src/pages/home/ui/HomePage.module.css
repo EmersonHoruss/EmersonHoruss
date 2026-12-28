@@ -1,0 +1,27 @@
+/* With a mouse, the content scrolls in its own box, so the scrollbar starts below the header.
+   Touch screens keep the scroll of the page: that is what hides the address bar of the browser. */
+@media screen and (hover: hover) and (pointer: fine) {
+  .page {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  .content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    scroll-padding-top: 12px;
+  }
+}
+
+.content {
+  outline: none; /* it takes the focus only so that the keyboard can scroll it */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    scroll-behavior: auto;
+  }
+}

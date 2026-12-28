@@ -3,10 +3,8 @@ import { DownloadCvButton } from "@/features/download-cv";
 import { LanguageSwitch } from "@/features/switch-language";
 import { ThemeToggle } from "@/features/toggle-theme";
 import { useTexts } from "@/shared/i18n";
+import { SECTIONS } from "../model/sections";
 import classes from "./Header.module.css";
-
-/** Ids of the sections, in the order of the page. */
-const NAV_ITEMS = ["about", "projects", "stats", "experience", "education"] as const;
 
 export function Header({ cv }: { cv?: string }) {
   const texts = useTexts("header");
@@ -17,7 +15,7 @@ export function Header({ cv }: { cv?: string }) {
           &lt;EP<span>/</span>&gt;
         </Anchor>
         <Group component="nav" aria-label={texts.sections} gap={22} visibleFrom="md">
-          {NAV_ITEMS.map((id) => (
+          {SECTIONS.map((id) => (
             <Anchor key={id} href={`#${id}`} className={classes.link}>
               {texts.nav[id]}
             </Anchor>

@@ -2,9 +2,11 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--app-nav);
-  backdrop-filter: saturate(160%) blur(12px);
-  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  flex-shrink: 0;
+  /* Leaves the width of the scrollbar free, like the content below, so both stay aligned. */
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background: var(--app-bg);
   border-bottom: 1px solid var(--app-border);
 }
 
