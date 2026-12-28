@@ -1,25 +1,55 @@
-.item {
-  padding-left: 18px;
-}
+.stack {
+  display: grid;
+  padding: 24px;
 
-.bullet {
-  background: var(--app-bg);
-  border-color: var(--app-accent2);
-
-  [data-current] > & {
-    background: var(--app-accent);
-    border-color: var(--app-accent);
-    animation: pulse 2.4s infinite;
+  @media (max-width: $mantine-breakpoint-sm) {
+    padding: 16px;
   }
 }
 
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-accent) 55%, transparent); }
-  70%, 100% { box-shadow: 0 0 0 12px transparent; }
+.job {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+  align-content: start;
+  visibility: hidden;
+
+  &[data-selected] {
+    visibility: visible;
+  }
+
+  @media (max-width: $mantine-breakpoint-md) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.now {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 9px;
+  border: 1px solid var(--app-good);
+  border-radius: 99px;
+  color: var(--app-good);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .highlight {
   &::marker {
     color: var(--app-accent);
+  }
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-top: 1px solid var(--app-border);
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    padding: 12px 16px;
   }
 }

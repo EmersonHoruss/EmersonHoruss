@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectSteadyCareer } from "./support/careerMap";
 import { mockData } from "./support/mockData";
 import { expectSteadyCard } from "./support/projectCard";
 
@@ -12,7 +13,7 @@ test("renders every section", async ({ page }) => {
   for (const id of ["about", "projects", "stats", "experience", "education"]) {
     await expect(page.locator(`section#${id}`)).toBeVisible();
   }
-  await expect(page.getByTestId("job").first()).toBeVisible();
+  await expect(page.getByTestId("job").filter({ visible: true })).toContainText("Adysa"); // the current job
   await expect(page.getByTestId("school")).toHaveCount(2);
 });
 
@@ -234,4 +235,15 @@ test("opening or reloading a section link lands on that section", async ({ page 
       await expect.poll(top, { message: `${visit} #${id}` }).toBeLessThanOrEqual(80); // right below the fixed header
     }
   }
+});
+
+test("career map walks through the jobs with bars and buttons", async ({ page }) => {
+  await expectSteadyCareer(page);
+  await page.getByRole("button", { name: /^Latidos Care/ }).click();
+  const job = page.getByTestId("job").filter({ visible: true });
+  await expect(job).toContainText("Oct 2025 — Sep 2026 · 1 yr");
+  await expect(job.getByRole("img", { name: "Claude Code" })).toBeVisible();
+  await page.getByTestId("job-card").getByRole("button", { name: "Later" }).click();
+  await expect(job).toContainText("Adysa");
+  await expect(page.getByTestId("job-card").getByRole("button", { name: "Later" })).toBeDisabled();
 });

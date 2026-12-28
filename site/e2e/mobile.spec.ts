@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectSteadyCareer } from "./support/careerMap";
 import { mockData } from "./support/mockData";
 import { expectSteadyCard } from "./support/projectCard";
 
@@ -44,3 +45,5 @@ test("opening or reloading a section link lands on that section", async ({ page 
     }
   }
 });
+
+test("career map keeps its size on the phone", async ({ page }) => expectSteadyCareer(page));

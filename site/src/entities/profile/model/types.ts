@@ -65,8 +65,14 @@ export interface Project {
 export interface Job {
   role: string;
   company: string;
+  /** Name on the career map, when the company is too long for it. */
+  shortName?: string;
   type?: string;
   dates: string;
+  /** "YYYY-MM", or "YYYY" when the months are not known. */
+  start: string;
+  /** Same format as `start`. Without it, the job runs until today. */
+  end?: string;
   current?: boolean;
   summary: string;
   highlights: string[];

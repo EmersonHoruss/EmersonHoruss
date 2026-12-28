@@ -1,36 +1,38 @@
-import { Card, List, Text, Timeline } from "@mantine/core";
+import { Button, Card, Text } from "@mantine/core";
+import { useMemo, useState } from "react";
 import type { Job } from "@/entities/profile";
-import { Reveal, Section, TechList } from "@/shared/ui";
+import { Reveal, Section } from "@/shared/ui";
+import { buildCareerMap } from "../model/careerMap";
+import { CareerTimeline } from "./CareerTimeline";
 import classes from "./ExperienceTimeline.module.css";
+import { JobDetail } from "./JobDetail";
 
 export function ExperienceTimeline({ jobs }: { jobs: Job[] }) {
-  const active = jobs.findIndex((j) => j.current);
+  const map = useMemo(() => buildCareerMap(jobs), [jobs]);
+  const last = map.bars.length - 1;
+  const [selected, setSelected] = useState(last); // the latest job
   return (
     <Section id="experience" title="Professional experience">
-      <Timeline active={active} bulletSize={16} lineWidth={2} classNames={{ itemBullet: classes.bullet }}>
-        {jobs.map((job) => (
-          <Timeline.Item key={`${job.company}-${job.dates}`} data-current={job.current || undefined} className={classes.item}>
-            <Reveal>
-              <Card data-testid="job">
-                <Text fz={13} fw={700} tt="uppercase" lts="0.07em" c={job.current ? "var(--app-accent)" : "var(--app-muted)"}>
-                  {job.dates}
-                </Text>
-                <Text component="h3" fz={21} fw={700} mt={4} mb={0}>{job.role}</Text>
-                <Text fw={600} c="var(--app-accent2)">
-                  {job.company}{job.type ? ` · ${job.type}` : ""}
-                </Text>
-                <Text c="var(--app-muted)" mt={10} mb={6}>{job.summary}</Text>
-                {job.highlights.length > 0 && (
-                  <List size="md" spacing={4} mb={14} classNames={{ item: classes.highlight }}>
-                    {job.highlights.map((h) => <List.Item key={h}>{h}</List.Item>)}
-                  </List>
-                )}
-                <TechList items={job.tech} size="sm" label={`${job.company} stack`} />
-              </Card>
-            </Reveal>
-          </Timeline.Item>
-        ))}
-      </Timeline>
+      <Reveal>
+        <Card p={{ base: 16, sm: 24 }}>
+          <CareerTimeline map={map} selected={selected} onSelect={setSelected} />
+        </Card>
+        <Card p={0} mt={18} data-testid="job-card">
+          {/* Every job is in the same grid cell, so the card is always as tall as the longest one. */}
+          <div className={classes.stack}>
+            {map.bars.map((bar, i) => (
+              <div key={`${bar.name}-${bar.job.dates}`} className={classes.job} data-selected={i === selected || undefined} data-testid="job">
+                <JobDetail bar={bar} />
+              </div>
+            ))}
+          </div>
+          <nav className={classes.pager} aria-label="Jobs">
+            <Button variant="default" radius="md" disabled={selected === 0} onClick={() => setSelected(selected - 1)}>← Earlier</Button>
+            <Text fz={15} c="var(--app-muted)" aria-live="polite">{selected + 1} of {last + 1}</Text>
+            <Button variant="default" radius="md" disabled={selected === last} onClick={() => setSelected(selected + 1)}>Later →</Button>
+          </nav>
+        </Card>
+      </Reveal>
     </Section>
   );
 }
