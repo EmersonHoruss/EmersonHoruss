@@ -26,7 +26,8 @@ const STATIC_ONLY = process.argv.includes("--static");
 const MOCK = process.argv.find((a) => a.startsWith("--mock="))?.slice(7);
 
 // Languages that are build noise rather than something you "use".
-const EXCLUDED_LANGS = new Set(["Batchfile", "Procfile", "Dockerfile", "Makefile"]);
+// Jupyter Notebook: GitHub counts the whole .ipynb file, saved outputs and images included, not just the code.
+const EXCLUDED_LANGS = new Set(["Batchfile", "Procfile", "Dockerfile", "Makefile", "Jupyter Notebook"]);
 const MAX_LANGS = 8; // categorical slots; the rest folds into "Other"
 
 // ---------------------------------------------------------------- data
