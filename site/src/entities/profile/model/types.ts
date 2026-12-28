@@ -107,7 +107,7 @@ export interface School {
 export interface Certification {
   title: string;
   issuer: string;
-  kind: "Certification" | "Course";
+  kind: "Certification" | "Course" | "Test";
   /** Short facts from the certificate: date, hours, grade… */
   facts?: string[];
   /** Path relative to the site root, e.g. "assets/certificates/azure-fundamentals.jpg". */

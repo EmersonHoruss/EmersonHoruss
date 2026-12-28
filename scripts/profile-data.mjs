@@ -22,7 +22,7 @@ export const ABOUT = {
     { title: "4 years", detail: "building web software" },
     { title: "3 industries", detail: "health, logistics and retail" },
     { title: LOCATION, detail: "UTC−5", timeZone: "America/Lima" },
-    { title: "Spanish and English", detail: "native and intermediate" },
+    { title: "Spanish and English", detail: "native and B2+" },
   ],
 };
 
@@ -306,5 +306,13 @@ export const CERTIFICATIONS = [
     image: "oracle-next-education.jpg",
     icon: "Oracle",
     url: "https://cursos.alura.com.br/program/certificate/6948676d-fb0e-11f1-a434-020017004323?lang=en",
+  },
+  {
+    title: "English Speaking Level Test",
+    issuer: "SmallTalk2Me",
+    kind: "Test",
+    facts: ["Jun 2025", "B2+", "Upper-intermediate"],
+    image: "english-speaking.jpg",
+    url: "https://app.smalltalk2.me/cert/59e444ef",
   },
 ];

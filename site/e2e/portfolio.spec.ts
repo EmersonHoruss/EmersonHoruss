@@ -201,7 +201,7 @@ test("about me says how far Peru is from New York, daylight saving included", as
 
 test("a certificate opens in large from its image; only the link goes to the original", async ({ page }) => {
   const certificates = page.getByTestId("certificate");
-  await expect(certificates).toHaveCount(3);
+  await expect(certificates).toHaveCount(4);
   await expect(certificates.nth(2)).toContainText("331 hours");
   await expect(certificates.nth(2).getByRole("link")).toHaveAttribute("href", /alura\.com/);
   await expect(certificates.nth(2).getByRole("link")).toHaveText(/^Verify/);
@@ -212,15 +212,15 @@ test("a certificate opens in large from its image; only the link goes to the ori
 
   await page.getByRole("button", { name: "Open image: AZ-900" }).click();
   await expect(dialog).toContainText("AZ-900 Azure Fundamentals");
-  await expect(dialog).toContainText("1 of 3");
+  await expect(dialog).toContainText("1 of 4");
   await expect(dialog.getByRole("button", { name: "See all certificates" })).toHaveCount(0); // the page already shows them
-  for (const name of ["Full Stack Open", "Oracle Next Education"]) {
+  for (const name of ["Full Stack Open", "Oracle Next Education", "English Speaking Level Test"]) {
     await dialog.getByRole("button", { name: "Next" }).click();
     await expect(dialog.getByRole("heading", { name })).toBeVisible();
     await expect.poll(() => dialog.locator("img").evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
   }
   await expect(dialog.getByRole("button", { name: "Next" })).toBeDisabled();
-  await expect(dialog.getByRole("link", { name: /Verify certificate/ })).toHaveAttribute("href", /alura\.com/);
+  await expect(dialog.getByRole("link", { name: /Verify certificate/ })).toHaveAttribute("href", /smalltalk2\.me/);
 });
 
 test("the list has four places; with more certificates, the fourth one shows all of them", async ({ page }) => {

@@ -31,7 +31,7 @@
       },
       {
         "title": "Spanish and English",
-        "detail": "native and intermediate"
+        "detail": "native and B2+"
       }
     ]
   },
@@ -543,6 +543,18 @@
       "image": "assets/certificates/oracle-next-education.jpg",
       "icon": "Oracle",
       "url": "https://cursos.alura.com.br/program/certificate/6948676d-fb0e-11f1-a434-020017004323?lang=en"
+    },
+    {
+      "title": "English Speaking Level Test",
+      "issuer": "SmallTalk2Me",
+      "kind": "Test",
+      "facts": [
+        "Jun 2025",
+        "B2+",
+        "Upper-intermediate"
+      ],
+      "image": "assets/certificates/english-speaking.jpg",
+      "url": "https://app.smalltalk2.me/cert/59e444ef"
     }
   ]
 }
