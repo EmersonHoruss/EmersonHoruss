@@ -32,6 +32,21 @@ export interface HeroContent {
   aiJourney: AiStep[];
 }
 
+export interface Fact {
+  title: string;
+  detail: string;
+  /** IANA zone of the place, e.g. "America/Lima". */
+  timeZone?: string;
+}
+
+export interface AboutContent {
+  statement: string;
+  /** Words of the statement drawn in the accent color. */
+  highlight: string;
+  paragraphs: string[];
+  facts: Fact[];
+}
+
 export type ProgressState = "done" | "in progress";
 
 export interface ArchitecturePart {
@@ -92,7 +107,7 @@ export interface Profile {
   fullName: string;
   location: string;
   phrases: string[];
-  about: string[];
+  about: AboutContent;
   hero: HeroContent;
   links: Links;
   cv: string;

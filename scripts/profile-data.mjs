@@ -10,11 +10,21 @@ export const CV_FILE = "assets/cv/CV_David_Perales_FullStack_EN.pdf";
 
 export const PHRASES = ["Full Stack Developer", "Software Engineer", "AI-powered Development", "Building software end to end"];
 
-export const ABOUT = [
-  "I'm a Computer Science and Informatics Engineer with 4 years of experience in web software development, working as a Full Stack Developer.",
-  "I enjoy designing, building, and delivering software solutions, from backend architecture and APIs to intuitive and scalable user interfaces. Beyond my professional experience, I actively work on personal projects where I explore new technologies, experiment with ideas, and challenge myself to build meaningful software.",
-  "Recently, I've been integrating Artificial Intelligence into my development workflow, leveraging tools like Claude Code to improve productivity, automate development tasks, and explore new ways of building software.",
-];
+// `highlight`: the words of the statement drawn in color. `timeZone`: adds how far that place is from New York today.
+export const ABOUT = {
+  statement: "I build web products end to end, and I put AI where it saves people work.",
+  highlight: "saves people work",
+  paragraphs: [
+    "Full Stack Developer with 4 years of experience. I have built software for health, logistics and retail, from the database to the screen people use.",
+    "I'm studying a master's in Artificial Intelligence, and Claude Code is part of how I work every day.",
+  ],
+  facts: [
+    { title: "4 years", detail: "building web software" },
+    { title: "3 industries", detail: "health, logistics and retail" },
+    { title: LOCATION, detail: "UTC−5", timeZone: "America/Lima" },
+    { title: "Spanish and English", detail: "native and intermediate" },
+  ],
+};
 
 export const HERO = {
   role: "Full Stack Developer | Software Engineer | AI-powered Development",

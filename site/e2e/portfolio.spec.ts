@@ -188,6 +188,17 @@ test("technologies are shown as named icons, never as plain text", async ({ page
   await expect(page.locator("#about, #projects, #experience").locator("li[data-text]")).toHaveCount(0);
 });
 
+test("about me says how far Peru is from New York, daylight saving included", async ({ page }) => {
+  const about = page.locator("#about");
+  for (const [day, distance] of [["2026-01-15", "same time as New York"], ["2026-07-15", "1 hour from New York"]]) {
+    await page.clock.setFixedTime(new Date(`${day}T12:00:00Z`));
+    await page.reload();
+    await expect(about.getByTestId("fact").filter({ hasText: "Chiclayo, Peru" })).toContainText(`UTC−5, ${distance}`);
+  }
+  await expect(about.getByTestId("fact")).toHaveCount(4);
+  await expect(about.getByRole("list")).toHaveCount(4); // every technology group is still there
+});
+
 test("contact links are icons that reveal their value on hover", async ({ page }) => {
   const social = page.locator("#top").getByRole("navigation", { name: "Social links" });
   await expect(social).toHaveText("");
