@@ -4,8 +4,8 @@ import { FaAws, FaJava } from "react-icons/fa6";
 import { GrOracle } from "react-icons/gr";
 import {
   SiAngular, SiCapacitor, SiClaude, SiDocker, SiDotnet, SiFirebase, SiGit, SiGithubactions, SiGraphql, SiJsonwebtokens,
-  SiLinux, SiMongodb, SiMui, SiMysql, SiNestjs, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPrisma, SiPwa, SiPython, SiRailway,
-  SiReact, SiSocketdotio, SiSpringboot, SiTailwindcss, SiTurborepo, SiTypescript, SiVuedotjs,
+  SiLinux, SiMantine, SiMongodb, SiMui, SiMysql, SiNestjs, SiNextdotjs, SiNodedotjs, SiPostgresql, SiPrisma, SiPwa, SiPython, SiRailway,
+  SiReact, SiSocketdotio, SiSpringboot, SiTailwindcss, SiTurborepo, SiTypescript, SiVite, SiVuedotjs,
 } from "react-icons/si";
 import {
   TbApi, TbBinaryTree, TbBrain, TbBrandCSharp, TbBrandOpenai, TbCode, TbEye, TbPlugConnected, TbRobot, TbSettingsAutomation,
@@ -30,6 +30,8 @@ const TECH_ICONS: Record<string, TechIcon> = {
   "typescript": { icon: SiTypescript, color: "#3178c6" },
   "tailwind": { icon: SiTailwindcss, color: "#06a4c4" },
   "mui": { icon: SiMui, color: "#007fff" },
+  "mantine": { icon: SiMantine, color: "#339af0" },
+  "vite": { icon: SiVite, color: "light-dark(#646cff, #9499ff)" },
   "pwa": { icon: SiPwa, color: "light-dark(#5a0fc8, #a78bfa)" },
   "capacitor": { icon: SiCapacitor, color: "#119eff" },
   "nestjs": { icon: SiNestjs, color: "#e0234e" },

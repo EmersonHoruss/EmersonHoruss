@@ -30,7 +30,7 @@ export const messages: Messages = {
     noMatch: (query) => `Ningún proyecto coincide con “${query}”`,
     tryTech: "Prueba con una tecnología, como Java o React.",
     clear: "Borrar búsqueda",
-    status: { inProgress: "En curso", upNext: "Próximamente", client: "Para un cliente", flagship: "Principal" },
+    status: { inProgress: "En curso", upNext: "Próximamente", client: "Para un cliente", live: "En línea", flagship: "Principal" },
     progress: { done: "listo", "in progress": "en curso" },
     comingSoon: "Próximamente",
     privateClient: "Repositorio privado, hecho para un cliente",

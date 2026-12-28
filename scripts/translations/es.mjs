@@ -82,6 +82,17 @@ export const es = {
     "PWA and Android app, with offline mode": "PWA y app Android, con modo offline",
     "Sales and stock for every branch": "Ventas y stock de cada sucursal",
     "Shared stock across branches": "Stock compartido entre sucursales",
+    "PORTFOLIO": "PORTAFOLIO",
+    "Personal website": "Sitio web personal",
+    "This website, in English and Spanish. It shows my work and my GitHub activity, with stats that update every day.":
+      "Este sitio web, en inglés y español. Muestra mi trabajo y mi actividad en GitHub, con estadísticas que se actualizan cada día.",
+    "Reads my profile and the GitHub API": "Lee mi perfil y la API de GitHub",
+    "Website": "Sitio web",
+    "Feature-Sliced Design, in two languages": "Feature-Sliced Design, en dos idiomas",
+    "build": "compila",
+    "Deployment": "Despliegue",
+    "Published to GitHub Pages every day": "Se publica en GitHub Pages cada día",
+    "🌐 Website": "🌐 Sitio web",
     "Retail ERP": "ERP para comercio",
     "ERP for a clothing retail business: inventory, sales, products and store operations.":
       "ERP para un negocio de ropa: inventario, ventas, productos y operación de tiendas.",
@@ -175,7 +186,7 @@ export const es = {
   same: [
     "Emerson Perales", "David Emerson Perales Villanueva", "UTC−5", "API", "Frontend", "Backend", "Editor", "Freelance",
     "React, Angular, Vue", "NestJS, Node.js, C#", "MySQL, SQL Server, MongoDB", "AWS, Azure, Docker", "Claude Code",
-    "CODEAD", "ADYSA", "COREX ERP", "WebSocket", "Socket.IO", "Prisma", "JWT", "▶️ Demo", "⚙️ Backend", "🖥️ Frontend",
+    "CODEAD", "ADYSA", "COREX ERP", "WebSocket", "Socket.IO", "Prisma", "JWT", "JSON", "▶️ Demo", "⚙️ Backend", "🖥️ Frontend",
     "Adysa", "Latidos Care", "Central Time Developers", "Invian International, 2022.",
     "Universidad César Vallejo", "Universidad Nacional Pedro Ruiz Gallo",
     "AZ-900 Azure Fundamentals", "Full Stack Open", "Oracle Next Education", "English Speaking Level Test",

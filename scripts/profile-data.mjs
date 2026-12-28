@@ -152,6 +152,25 @@ export const PROJECTS = [
     ],
   },
   {
+    id: "portfolio",
+    status: "LIVE",
+    name: "PORTFOLIO",
+    kind: "Personal website",
+    description: "This website, in English and Spanish. It shows my work and my GitHub activity, with stats that update every day.",
+    chips: ["React 19", "TypeScript", "Mantine", "Vite", "Node.js", "GitHub Actions"],
+    photo: "portfolio.jpg",
+    architecture: [
+      { title: "Data", tech: ["Node.js", "GraphQL"], note: "Reads my profile and the GitHub API", next: "JSON" },
+      { title: "Website", tech: ["React 19", "TypeScript", "Mantine"], note: "Feature-Sliced Design, in two languages", next: "build", main: true },
+      { title: "Deployment", tech: ["GitHub Actions"], note: "Published to GitHub Pages every day" },
+    ],
+    link: SITE_URL,
+    links: [
+      ["🌐 Website", SITE_URL],
+      ["📦 Repository", "https://github.com/EmersonHoruss/EmersonHoruss"],
+    ],
+  },
+  {
     id: "corex",
     status: "INCOMING",
     name: "COREX ERP",
