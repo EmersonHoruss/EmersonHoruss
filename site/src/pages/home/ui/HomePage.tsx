@@ -1,6 +1,7 @@
 import { Center, Container, Loader, Skeleton, Text } from "@mantine/core";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useProfile } from "@/entities/profile";
+import { useTexts } from "@/shared/i18n";
 import { useScrollToHash } from "@/shared/lib";
 import { About } from "@/widgets/about";
 import { Education } from "@/widgets/education";
@@ -15,19 +16,23 @@ const GithubStats = lazy(() => import("@/widgets/github-stats").then((m) => ({ d
 
 export function HomePage() {
   const profile = useProfile();
+  const texts = useTexts("home");
+  useEffect(() => {
+    document.title = texts.documentTitle;
+  }, [texts]);
   useScrollToHash(profile.status === "success");
 
   if (profile.status === "loading")
     return (
       <Center h="100vh">
-        <Loader type="dots" aria-label="Loading" />
+        <Loader type="dots" aria-label={texts.loading} />
       </Center>
     );
 
   if (profile.status === "error")
     return (
       <Center h="100vh" p="md">
-        <Text c="var(--app-muted)">Couldn't load the portfolio. Please refresh the page.</Text>
+        <Text c="var(--app-muted)">{texts.error}</Text>
       </Center>
     );
 

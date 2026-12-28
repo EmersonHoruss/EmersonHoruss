@@ -1,0 +1,7 @@
+.flag {
+  display: block;
+  width: 22px;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(128 128 128 / 40%); /* the white stripes need an edge on a white page */
+}

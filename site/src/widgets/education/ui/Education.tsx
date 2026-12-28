@@ -1,13 +1,15 @@
 import { Text } from "@mantine/core";
 import type { Certification, School } from "@/entities/profile";
+import { useTexts } from "@/shared/i18n";
 import { Highlighted, NowPill, Reveal, Section } from "@/shared/ui";
 import { Certifications } from "./Certifications";
 import classes from "./Education.module.css";
 
 /** One row per degree and a last one with the certificates, so the list can grow without a new design. */
 export function Education({ schools, certifications }: { schools: School[]; certifications: Certification[] }) {
+  const texts = useTexts("education");
   return (
-    <Section id="education" title="Education">
+    <Section id="education" title={texts.title}>
       <Reveal>
         <div className={classes.list}>
           {schools.map((s) => (
@@ -23,7 +25,7 @@ export function Education({ schools, certifications }: { schools: School[]; cert
           {certifications.length > 0 && (
             <div className={classes.certifications}>
               <Text component="h3" fz={15} fw={400} c="var(--app-muted)" m={0} className={classes.listTitle}>
-                Certifications and courses <span className={classes.count} data-testid="certificate-count">{certifications.length}</span>
+                {texts.certifications} <span className={classes.count} data-testid="certificate-count">{certifications.length}</span>
               </Text>
               <Certifications items={certifications} />
             </div>

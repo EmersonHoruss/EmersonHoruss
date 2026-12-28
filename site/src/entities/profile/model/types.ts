@@ -1,4 +1,4 @@
-// Shape of public/data/profile.json (written by scripts/generate.mjs).
+// Shape of public/data/profile.<language>.json (written by scripts/generate.mjs).
 
 export interface Links {
   github: string;
@@ -107,7 +107,8 @@ export interface School {
 export interface Certification {
   title: string;
   issuer: string;
-  kind: "Certification" | "Course" | "Test";
+  /** "Certification", "Course" or "Test", in the language of the profile. */
+  kind: string;
   /** Short facts from the certificate: date, hours, grade… */
   facts?: string[];
   /** Path relative to the site root, e.g. "assets/certificates/azure-fundamentals.jpg". */

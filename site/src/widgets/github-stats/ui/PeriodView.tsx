@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   ContributionsChart, LanguageBreakdown, StatTiles, VISIBILITIES, VisibilityKey, type Counts, type PeriodReport,
 } from "@/entities/contribution";
+import { useTexts } from "@/shared/i18n";
 
 function Panel({ title, note, grow, children }: { title: string; note: ReactNode; grow?: boolean; children: ReactNode }) {
   return (
@@ -16,30 +17,26 @@ function Panel({ title, note, grow, children }: { title: string; note: ReactNode
   );
 }
 
-const TILES: { label: string; key: keyof Counts }[] = [
-  { label: "Contributions", key: "contributions" },
-  { label: "Commits", key: "commits" },
-  { label: "Pull requests", key: "prs" },
-  { label: "Stars earned", key: "stars" },
-];
+const TILES = ["contributions", "commits", "prs", "stars"] as const satisfies (keyof Counts)[];
 
 /** Detail of the selected period. */
 export function PeriodView({ report, periodKey }: { report: PeriodReport; periodKey: string }) {
   const { totals } = report;
+  const texts = useTexts("stats");
   return (
     <Stack gap={20} flex={1} data-testid="period-view" data-period={periodKey}>
       <StatTiles
-        label="Stats for the selected period"
-        tiles={TILES.map(({ label, key }) => ({ label, value: { public: totals.public[key], private: totals.private[key] } }))}
+        label={texts.periodStats}
+        tiles={TILES.map((key) => ({ label: texts.tiles[key], value: { public: totals.public[key], private: totals.private[key] } }))}
       />
       <Panel
         grow
-        title={`Contributions per ${report.chartUnit}`}
+        title={texts.chart[report.chartUnit]}
         note={<Group gap={14}>{VISIBILITIES.map((v) => <VisibilityKey key={v} of={v} />)}</Group>}
       >
         <ContributionsChart data={report.chart} />
       </Panel>
-      <Panel title="Languages in this period" note="weighted by commits">
+      <Panel title={texts.periodLanguages} note={texts.byCommits}>
         <LanguageBreakdown languages={report.languages} />
       </Panel>
     </Stack>

@@ -1,6 +1,7 @@
 import { Button } from "@mantine/core";
 import { useState, type CSSProperties } from "react";
 import type { Certification } from "@/entities/profile";
+import { useTexts } from "@/shared/i18n";
 import { CertificateImage } from "./CertificateImage";
 import { CertificateText, VerifyLink } from "./CertificateText";
 import { CertificateWindow, type CertificateView } from "./CertificateWindow";
@@ -13,6 +14,7 @@ const PLACES = 4;
  * certificates, the fourth one is the button that shows all of them.
  */
 export function Certifications({ items }: { items: Certification[] }) {
+  const texts = useTexts("education");
   const [opened, setOpened] = useState(false);
   const [view, setView] = useState<CertificateView>("all");
   const pile = items.slice(0, PLACES);
@@ -31,7 +33,7 @@ export function Certifications({ items }: { items: Certification[] }) {
           <CertificateImage key={c.title} certification={c} onOpen={() => open(i)} className={classes.paper} style={{ "--i": i } as CSSProperties} />
         ))}
       </div>
-      <ul className={classes.list} aria-label="Certifications and courses">
+      <ul className={classes.list} aria-label={texts.certifications}>
         {listed.map((c) => (
           <li key={c.title} data-testid="certificate">
             <CertificateText certification={c} />
@@ -41,7 +43,7 @@ export function Certifications({ items }: { items: Certification[] }) {
         {hidden > 0 && (
           <li>
             <Button variant="default" radius="md" aria-haspopup="dialog" onClick={() => open("all")}>
-              <span className={classes.more}>+{hidden}</span>Show all
+              <span className={classes.more}>+{hidden}</span>{texts.showAll}
             </Button>
           </li>
         )}

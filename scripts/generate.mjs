@@ -12,9 +12,11 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderHello, renderIncoming, renderProjects, BLANK } from "./static-assets.mjs";
 import {
-  NAME, FULL_NAME, LOCATION, PHRASES, ABOUT, HERO, LINKS, SKILLS, INTERESTS, CV_FILE, SITE_URL,
+  NAME, FULL_NAME, LOCATION, PHRASES, ABOUT, HERO, LINKS, SKILLS, INTERESTS, CV_FILES, SITE_URL,
   PROJECTS, EXPERIENCE, EDUCATION, CERTIFICATIONS,
 } from "./profile-data.mjs";
+import { translateProfile } from "./translate.mjs";
+import { TRANSLATIONS } from "./translations/index.mjs";
 import { THEMES, FONT, esc, fmt } from "./theme.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -480,12 +482,12 @@ async function writeSiteProfile() {
     if (image) await copyFile(join(ROOT, "assets", "certificates", image), join(assets, "certificates", image));
   }
   await writeFile(join(assets, "projects", "incoming.svg"), renderIncoming());
-  await copyFile(join(ROOT, CV_FILE), join(assets, basename(CV_FILE)));
+  for (const file of Object.values(CV_FILES)) await copyFile(join(ROOT, file), join(assets, basename(file)));
   const privateRepos = await findPrivateRepos(PROJECTS.flatMap((p) => (p.links ?? []).map(([, url]) => url)));
   if (privateRepos.length) console.warn(`Private (or deleted) repositories linked from projects:\n  ${privateRepos.join("\n  ")}`);
   const profile = {
     name: NAME, fullName: FULL_NAME, location: LOCATION, phrases: PHRASES, about: ABOUT, hero: HERO, links: LINKS,
-    cv: `assets/${basename(CV_FILE)}`, skills: SKILLS, interests: INTERESTS,
+    cv: `assets/${basename(CV_FILES.en)}`, skills: SKILLS, interests: INTERESTS,
     projects: PROJECTS.map((p) => ({
       ...p,
       photo: `assets/projects/${p.photo === "incoming" ? "incoming.svg" : p.photo}`,
@@ -494,7 +496,13 @@ async function writeSiteProfile() {
     experience: EXPERIENCE, education: EDUCATION,
     certifications: CERTIFICATIONS.map((c) => ({ ...c, ...(c.image && { image: `assets/certificates/${c.image}` }) })),
   };
-  await writeAll(SITE, { "data/profile.json": JSON.stringify(profile, null, 2) });
+  const files = { "data/profile.en.json": profile };
+  for (const [language, translation] of Object.entries(TRANSLATIONS)) {
+    const { profile: translated, missing } = translateProfile(profile, translation);
+    if (missing.length) console.warn(`Still in English in "${language}" (add them to scripts/translations/${language}.mjs):\n  ${missing.join("\n  ")}`);
+    files[`data/profile.${language}.json`] = { ...translated, cv: `assets/${basename(CV_FILES[language] ?? CV_FILES.en)}` };
+  }
+  await writeAll(SITE, Object.fromEntries(Object.entries(files).map(([path, data]) => [path, JSON.stringify(data, null, 2)])));
 }
 
 // Months go out as raw counts, so the site can add up any range. Dates are ISO strings; the front end formats them (Luxon).
@@ -529,7 +537,7 @@ async function main() {
   readme = replaceSection(readme, "PROJECTS", projectsSection());
   readme = replaceSection(readme, "EXPERIENCE", experienceSection());
   await writeFile(readmePath, readme);
-  console.log(`Wrote ${Object.keys(fixed).length} static SVGs and site/public/data/profile.json.`);
+  console.log(`Wrote ${Object.keys(fixed).length} static SVGs and site/public/data/profile.*.json.`);
   if (STATIC_ONLY) return;
 
   // 2. Stats from the GitHub API.

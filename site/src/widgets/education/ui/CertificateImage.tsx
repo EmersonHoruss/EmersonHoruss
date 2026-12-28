@@ -2,6 +2,7 @@ import { IconArrowsDiagonal, IconCertificate } from "@tabler/icons-react";
 import type { CSSProperties } from "react";
 import type { Certification } from "@/entities/profile";
 import { assetUrl } from "@/shared/config";
+import { useTexts } from "@/shared/i18n";
 import { techIcon } from "@/shared/ui";
 import classes from "./CertificateImage.module.css";
 
@@ -25,12 +26,13 @@ interface CertificateImageProps {
 
 /** A small picture that opens in large. */
 export function CertificateImage({ certification, onOpen, className = "", style }: CertificateImageProps) {
+  const texts = useTexts("education");
   return (
     <button
       type="button"
       className={`${classes.button} ${className}`}
       style={style}
-      aria-label={`Open image: ${certification.title}`}
+      aria-label={`${texts.openImage} ${certification.title}`}
       aria-haspopup="dialog"
       onClick={onOpen}
       data-testid="certificate-image"

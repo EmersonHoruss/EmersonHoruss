@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectSteadyCareer } from "./support/careerMap";
+import { switchLanguage } from "./support/language";
 import { mockData } from "./support/mockData";
 import { expectSteadyCard } from "./support/projectCard";
 
@@ -60,4 +61,11 @@ test("the window with all the certificates fits the phone", async ({ page }) => 
   expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await dialog.getByTestId("certificate").last().scrollIntoViewIfNeeded();
   await expect(dialog.getByTestId("certificate").last()).toBeInViewport();
+});
+
+test("in Spanish the page also fits the phone and the project card stays in place", async ({ page }) => {
+  await switchLanguage(page, "Español");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Problemas reales.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await expectSteadyCard(page);
 });

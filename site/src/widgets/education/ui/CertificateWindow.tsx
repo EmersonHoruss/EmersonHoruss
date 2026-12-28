@@ -1,5 +1,6 @@
 import { UnstyledButton } from "@mantine/core";
 import type { Certification } from "@/entities/profile";
+import { useTexts } from "@/shared/i18n";
 import { Pager, Window } from "@/shared/ui";
 import { CertificateImage, CertificatePicture } from "./CertificateImage";
 import { CertificateFacts, CertificateText, issuerLine, VerifyLink } from "./CertificateText";
@@ -19,9 +20,10 @@ interface CertificateWindowProps {
 }
 
 export function CertificateWindow({ items, view, opened, hasMore, onView, onClose }: CertificateWindowProps) {
+  const texts = useTexts("education");
   if (view === "all")
     return (
-      <Window opened={opened} onClose={onClose} label="Education" title="Certifications and courses">
+      <Window opened={opened} onClose={onClose} label={texts.title} title={texts.certifications}>
         <ul className={classes.all}>
           {items.map((c, i) => (
             <li key={c.title} data-testid="certificate">
@@ -46,8 +48,8 @@ export function CertificateWindow({ items, view, opened, hasMore, onView, onClos
       </div>
       {items.length > 1 && (
         <div className={classes.pager}>
-          <Pager label="Certificates" index={view} count={items.length} onChange={onView} />
-          {hasMore && <UnstyledButton className={classes.back} onClick={() => onView("all")}>See all certificates</UnstyledButton>}
+          <Pager label={texts.certificates} index={view} count={items.length} onChange={onView} />
+          {hasMore && <UnstyledButton className={classes.back} onClick={() => onView("all")}>{texts.seeAll}</UnstyledButton>}
         </div>
       )}
     </Window>

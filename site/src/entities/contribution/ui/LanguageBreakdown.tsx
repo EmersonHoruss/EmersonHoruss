@@ -1,25 +1,27 @@
 import { Progress, Text, Tooltip } from "@mantine/core";
-import { formatPercent } from "@/shared/lib";
+import { useFormat, useTexts } from "@/shared/i18n";
 import { languageColor } from "../lib/languageColor";
-import { VISIBILITY_LABEL } from "../lib/visibility";
-import { VISIBILITIES, type LanguageRow } from "../model/report";
+import { OTHER_LANGUAGES, VISIBILITIES, type LanguageRow } from "../model/report";
 import classes from "./Stats.module.css";
 
 /** One share bar for public code, one for private, and a table that names every segment (identity never relies on color alone). */
 export function LanguageBreakdown({ languages }: { languages: LanguageRow[] }) {
-  if (!languages.length) return <Text c="var(--app-muted)">No code pushed in this period.</Text>;
+  const texts = useTexts("contribution");
+  const format = useFormat();
+  const nameOf = ({ name }: LanguageRow) => (name === OTHER_LANGUAGES ? texts.other : name);
+  if (!languages.length) return <Text c="var(--app-muted)">{texts.noCodeInPeriod}</Text>;
   return (
     <div className={classes.breakdown}>
       {VISIBILITIES.map((v) => {
         const used = languages.filter((l) => l[v] > 0);
         return (
           <div key={v}>
-            <Text fz={13} c="var(--app-muted)">{VISIBILITY_LABEL[v]}{used.length === 0 && ": no code"}</Text>
+            <Text fz={13} c="var(--app-muted)">{texts.visibility[v]}{used.length === 0 && `: ${texts.noCode}`}</Text>
             {used.length > 0 && (
-              <Progress.Root size={12} radius="xl" mb={10} mt={4} className={classes.langBar} aria-label={`${VISIBILITY_LABEL[v]} code by language`}>
+              <Progress.Root size={12} radius="xl" mb={10} mt={4} className={classes.langBar} aria-label={texts.codeByLanguage[v]}>
                 {used.map((l) => (
-                  <Tooltip key={l.name} label={`${l.name} · ${formatPercent(l[v])}`} withArrow>
-                    <Progress.Section value={l[v]} color={languageColor(l.slot)} aria-label={`${l.name} ${formatPercent(l[v])}`} />
+                  <Tooltip key={l.name} label={`${nameOf(l)} · ${format.percent(l[v])}`} withArrow>
+                    <Progress.Section value={l[v]} color={languageColor(l.slot)} aria-label={`${nameOf(l)} ${format.percent(l[v])}`} />
                   </Tooltip>
                 ))}
               </Progress.Root>
@@ -32,14 +34,14 @@ export function LanguageBreakdown({ languages }: { languages: LanguageRow[] }) {
           <thead>
             <tr>
               <th />
-              {VISIBILITIES.map((v) => <th key={v} scope="col">{VISIBILITY_LABEL[v]}</th>)}
+              {VISIBILITIES.map((v) => <th key={v} scope="col">{texts.visibility[v]}</th>)}
             </tr>
           </thead>
           <tbody>
             {languages.map((l) => (
               <tr key={l.name} data-testid="language-legend-item">
-                <th scope="row"><span className={classes.swatch} style={{ background: languageColor(l.slot) }} />{l.name}</th>
-                {VISIBILITIES.map((v) => <td key={v}>{l[v] > 0 ? formatPercent(l[v]) : "—"}</td>)}
+                <th scope="row"><span className={classes.swatch} style={{ background: languageColor(l.slot) }} />{nameOf(l)}</th>
+                {VISIBILITIES.map((v) => <td key={v}>{l[v] > 0 ? format.percent(l[v]) : "—"}</td>)}
               </tr>
             ))}
           </tbody>

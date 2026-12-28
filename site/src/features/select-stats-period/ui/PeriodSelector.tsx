@@ -3,6 +3,7 @@ import { MonthPickerInput } from "@mantine/dates";
 import { IconCalendar } from "@tabler/icons-react";
 import { useState } from "react";
 import type { MonthRange } from "@/entities/contribution";
+import { useLanguage, useTexts } from "@/shared/i18n";
 import type { PeriodPreset } from "../model/presets";
 import { CUSTOM, type Period } from "../model/usePeriod";
 
@@ -19,19 +20,23 @@ const toMonth = (date: string) => date.slice(0, 7);
 
 /** A list of shortcuts plus a month calendar for any other range. Both always show the same period. */
 export function PeriodSelector({ presets, period, available, onPreset, onRange }: PeriodSelectorProps) {
+  const { language } = useLanguage();
+  const texts = useTexts("period");
   // First click of a new range, until the second one completes it.
   const [start, setStart] = useState<string | null>(null);
 
+  /** Years are their own label. */
+  const labelOf = (key: string) => (key in texts.presets ? texts.presets[key as keyof typeof texts.presets] : key);
   const options = (group: PeriodPreset["group"]) => ({
-    group,
-    items: presets.filter((p) => p.group === group).map((p) => ({ value: p.key, label: p.label })),
+    group: texts.groups[group],
+    items: presets.filter((p) => p.group === group).map((p) => ({ value: p.key, label: labelOf(p.key) })),
   });
-  const data = [...(period.key === CUSTOM ? [{ value: CUSTOM, label: "Custom range" }] : []), options("Recent"), options("Years")];
+  const data = [...(period.key === CUSTOM ? [{ value: CUSTOM, label: texts.custom }] : []), options("recent"), options("years")];
 
   return (
     <Group gap={10} mb={20} data-testid="period-selector">
       <Select
-        aria-label="Period"
+        aria-label={texts.period}
         data={data}
         value={period.key}
         onChange={(key) => key && onPreset(key)}
@@ -44,7 +49,8 @@ export function PeriodSelector({ presets, period, available, onPreset, onRange }
       />
       <MonthPickerInput
         type="range"
-        aria-label="Date range"
+        locale={language}
+        aria-label={texts.dateRange}
         leftSection={<IconCalendar size={18} aria-hidden />}
         valueFormat="MMM YYYY"
         allowSingleDateInRange

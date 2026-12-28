@@ -1,4 +1,5 @@
-// Everything hand-written about the profile lives here. Edit and re-run `node scripts/generate.mjs`.
+// Everything hand-written about the profile lives here, in English; translations/ has the other languages.
+// Edit and re-run `node scripts/generate.mjs`.
 
 export const NAME = "Emerson Perales";
 export const FULL_NAME = "David Emerson Perales Villanueva";
@@ -6,7 +7,11 @@ export const LOCATION = "Chiclayo, Peru";
 
 // GitHub Pages URL of the web portfolio (site/). Served from this repo.
 export const SITE_URL = "https://emersonhoruss.github.io/EmersonHoruss/";
-export const CV_FILE = "assets/cv/CV_David_Perales_FullStack_EN.pdf";
+// One per language of the site; a language without its own uses the English one.
+export const CV_FILES = {
+  en: "assets/cv/CV_David_Perales_FullStack_EN.pdf",
+  es: "assets/cv/CV_David_Perales_FullStack_ES.pdf",
+};
 
 export const PHRASES = ["Full Stack Developer", "Software Engineer", "AI-powered Development", "Building software end to end"];
 

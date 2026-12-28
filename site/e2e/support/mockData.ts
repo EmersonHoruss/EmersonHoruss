@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { translateProfile } from "../../../scripts/translate.mjs";
+import { TRANSLATIONS } from "../../../scripts/translations/index.mjs";
 
 const fixture = (name: string) =>
   readFileSync(fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url)), "utf8");
@@ -26,7 +28,13 @@ export async function mockData(page: Page, opts: { githubDown?: boolean; longDes
     }));
   }
   if (opts.longDescription) profile.projects[0].description = opts.longDescription;
-  await page.route("**/data/profile.json", (r) => r.fulfill(json(profile)));
+  // Other languages go through the real translations, with a CV of their own.
+  await page.route("**/data/profile.*.json", (r) => {
+    const language = r.request().url().match(/profile\.(\w+)\.json/)![1];
+    if (language === "en") return r.fulfill(json(profile));
+    const translated = translateProfile(profile, TRANSLATIONS[language as keyof typeof TRANSLATIONS]).profile;
+    return r.fulfill(json({ ...translated, cv: profile.cv.replace("_EN", `_${language.toUpperCase()}`) }));
+  });
   await page.route("**/data/stats.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: fixture("stats.json") }));
   await page.route("https://api.github.com/**", (r) => {
     if (opts.githubDown) return r.fulfill({ status: 403, body: "rate limited" });

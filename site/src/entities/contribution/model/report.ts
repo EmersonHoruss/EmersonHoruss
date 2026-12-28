@@ -1,4 +1,3 @@
-import { longMonth, shortMonth } from "@/shared/lib";
 import type { Activity, ByVisibility, LanguageWeights, MonthStats, Stats, Visibility } from "./types";
 
 export const VISIBILITIES: readonly Visibility[] = ["public", "private"];
@@ -18,18 +17,19 @@ export interface Counts {
 }
 
 export interface ChartPoint extends ByVisibility<Counts> {
-  /** Axis label ("Mar", "Mar 24", "2024"). */
-  label: string;
-  /** Tooltip label ("March 2026", "2024"). */
-  title: string;
+  /** ISO month ("2026-03") or year ("2024"), as in `chartUnit`. */
+  period: string;
 }
 
 /** Share of code per visibility, in percent. */
 export interface LanguageRow extends ByVisibility<number> {
   name: string;
-  /** Absent for the folded "Other" entry. */
+  /** Color slot. Absent for the folded entry with the rest of the languages (`OTHER_LANGUAGES`). */
   slot?: number;
 }
+
+/** Name of the entry that adds up the least used languages. */
+export const OTHER_LANGUAGES = "other";
 
 export interface PeriodReport {
   totals: ByVisibility<Counts>;
@@ -74,24 +74,17 @@ export function languageRows(weights: ByVisibility<LanguageWeights>, slots: Reco
   const isShown = (r: LanguageRow) => r.slot !== undefined && Math.max(r.public, r.private) >= MIN_LANGUAGE_PCT;
   const folded = rows.filter((r) => !isShown(r));
   const other: LanguageRow = {
-    name: "Other", public: sum(folded.map((r) => r.public)), private: sum(folded.map((r) => r.private)),
+    name: OTHER_LANGUAGES, public: sum(folded.map((r) => r.public)), private: sum(folded.map((r) => r.private)),
   };
   return [...rows.filter(isShown), ...(Math.max(other.public, other.private) >= 0.05 ? [other] : [])];
 }
 
 function yearlyChart(months: MonthStats[]): ChartPoint[] {
   const years = [...new Set(months.map((m) => m.month.slice(0, 4)))];
-  return years.map((year) => ({ label: year, title: year, ...totalsOf(months.filter((m) => m.month.startsWith(year))) }));
+  return years.map((year) => ({ period: year, ...totalsOf(months.filter((m) => m.month.startsWith(year))) }));
 }
 
-function monthlyChart(months: MonthStats[]): ChartPoint[] {
-  const withYear = months.length > 12;
-  return months.map((m) => ({
-    label: withYear ? `${shortMonth(m.month)} ${m.month.slice(2, 4)}` : shortMonth(m.month),
-    title: longMonth(m.month),
-    ...totalsOf([m]),
-  }));
-}
+const monthlyChart = (months: MonthStats[]): ChartPoint[] => months.map((m) => ({ period: m.month, ...totalsOf([m]) }));
 
 /** Adds up any range of months. */
 export function reportFor(stats: Stats, { from, to }: MonthRange): PeriodReport {

@@ -1,6 +1,7 @@
 import { Anchor, Button, Highlight, Text, Tooltip } from "@mantine/core";
 import type { Project } from "@/entities/profile";
 import { assetUrl } from "@/shared/config";
+import { useTexts } from "@/shared/i18n";
 import { TechList } from "@/shared/ui";
 import { isIncoming } from "../model/projectStatus";
 import { matchesTerm } from "../model/searchProjects";
@@ -12,8 +13,9 @@ import { StatusPill } from "./StatusPill";
 const withoutEmoji = (label: string) => label.replace(/^[^\p{L}]+/u, "");
 
 function ProjectLinks({ project }: { project: Project }) {
+  const texts = useTexts("projects");
   if (!project.links?.length)
-    return <Text fz={15} c="var(--app-muted)">{isIncoming(project) ? "Coming soon" : "Private repository, built for a client"}</Text>;
+    return <Text fz={15} c="var(--app-muted)">{isIncoming(project) ? texts.comingSoon : texts.privateClient}</Text>;
   return project.links.map(([label, url]) =>
     project.privateLinks?.includes(url) ? (
       <PrivateLink key={url} url={url}>{withoutEmoji(label)} ↗</PrivateLink>
@@ -33,16 +35,17 @@ interface ProjectDetailProps {
 
 /** Every part has a reserved place (see the CSS), so nothing moves between projects or with longer texts. */
 export function ProjectDetail({ project, terms, onArchitecture }: ProjectDetailProps) {
+  const texts = useTexts("projects");
   return (
     <>
       <div className={classes.media} data-slot="media">
         {isIncoming(project) ? (
           <div className={classes.placeholder}>
             <span>{project.name}</span>
-            Screenshot coming soon
+            {texts.screenshotSoon}
           </div>
         ) : (
-          <img key={project.id} src={assetUrl(project.photo)} alt={`${project.name} screenshot`} loading="lazy" />
+          <img key={project.id} src={assetUrl(project.photo)} alt={texts.screenshotOf(project.name)} loading="lazy" />
         )}
       </div>
       <div className={classes.body}>
@@ -66,21 +69,21 @@ export function ProjectDetail({ project, terms, onArchitecture }: ProjectDetailP
           </Tooltip>
         </div>
         <div className={classes.stack}>
-          <Text fz={14} c="var(--app-muted)">Built with</Text>
+          <Text fz={14} c="var(--app-muted)">{texts.builtWith}</Text>
           <div className={classes.tech} data-slot="tech">
-            <TechList items={project.chips} size="sm" label={`${project.name} stack`} isHighlighted={(name) => matchesTerm(name, terms)} />
+            <TechList items={project.chips} size="sm" label={texts.stackOf(project.name)} isHighlighted={(name) => matchesTerm(name, terms)} />
           </div>
           <div className={classes.stackNote} data-testid="project-note">
             {project.progress?.length
               ? project.progress.map(([label, state], i) => (
-                  <span key={label}>{i > 0 && " · "}<span className={classes.progress} data-state={state}>{label} {state}</span></span>
+                  <span key={label}>{i > 0 && " · "}<span className={classes.progress} data-state={state}>{label} {texts.progress[state]}</span></span>
                 ))
-              : `${project.chips.length} technologies`}
+              : texts.technologies(project.chips.length)}
           </div>
         </div>
       </div>
       <div className={classes.footer} data-slot="footer">
-        {project.architecture && <Button radius="md" size="md" onClick={onArchitecture} className={classes.architectureButton}>Architecture</Button>}
+        {project.architecture && <Button radius="md" size="md" onClick={onArchitecture} className={classes.architectureButton}>{texts.architecture}</Button>}
         <div className={classes.links}><ProjectLinks project={project} /></div>
       </div>
     </>

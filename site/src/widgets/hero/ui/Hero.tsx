@@ -3,12 +3,14 @@ import { IconMail } from "@tabler/icons-react";
 import { useState } from "react";
 import { SocialLinks, type LayerId, type Profile } from "@/entities/profile";
 import { DownloadCvButton } from "@/features/download-cv";
+import { useTexts } from "@/shared/i18n";
 import { AiJourney } from "./AiJourney";
 import { LayerStack } from "./LayerStack";
 import classes from "./Hero.module.css";
 
 export function Hero({ profile }: { profile: Profile }) {
   const { hero, links, cv } = profile;
+  const texts = useTexts("hero");
   const [active, setActive] = useState<LayerId>(hero.layers[0].id);
   const [highlighted, setHighlighted] = useState<LayerId | null>(null);
 
@@ -25,7 +27,7 @@ export function Hero({ profile }: { profile: Profile }) {
             <p className={classes.name}>{profile.name}</p>
             <p className={classes.who}>{hero.role}</p>
             <h1 className={classes.title}>{hero.title.map((line) => <span key={line}>{line}</span>)}</h1>
-            <ul className={classes.layers} aria-label="What I work on">
+            <ul className={classes.layers} aria-label={texts.layers}>
               {hero.layers.map((layer) => (
                 <li key={layer.id}>
                   <button
@@ -48,7 +50,7 @@ export function Hero({ profile }: { profile: Profile }) {
             </ul>
             <div className={classes.actions}>
               <Button component="a" href={`mailto:${links.email}`} size="md" leftSection={<IconMail size={18} />}>
-                Email me
+                {texts.email}
               </Button>
               <DownloadCvButton cv={cv} size="md" variant="default" />
               <SocialLinks links={links} />

@@ -1,5 +1,10 @@
 import type { Job } from "@/entities/profile";
 
+export interface Duration {
+  years: number;
+  months: number;
+}
+
 export interface CareerBar {
   job: Job;
   name: string;
@@ -8,8 +13,8 @@ export interface CareerBar {
   width: number;
   /** The name goes on the side of the bar with more room. */
   nameSide: "before" | "after";
-  /** "1 yr 7 mo", or "" when the months are not known. */
-  duration: string;
+  /** Time in the job. Absent when the months are not known. */
+  duration?: Duration;
 }
 
 export interface CareerMap {
@@ -26,11 +31,7 @@ function monthIndex(date: string, edge: "start" | "end") {
   return year * 12 + month - 1;
 }
 
-function formatDuration(months: number) {
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  return [years && `${years} yr`, rest && `${rest} mo`].filter(Boolean).join(" ");
-}
+const toDuration = (months: number): Duration => ({ years: Math.floor(months / 12), months: months % 12 });
 
 /** Places the jobs on a scale of whole years, from the first job until today. */
 export function buildCareerMap(jobs: Job[], today = new Date()): CareerMap {
@@ -57,7 +58,7 @@ export function buildCareerMap(jobs: Job[], today = new Date()): CareerMap {
         left,
         width,
         nameSide: left > 100 - left - width ? "before" : "after",
-        duration: isYearOnly(job.start) ? "" : formatDuration(months),
+        duration: isYearOnly(job.start) ? undefined : toDuration(months),
       };
     }),
   };

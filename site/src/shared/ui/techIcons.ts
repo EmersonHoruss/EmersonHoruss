@@ -12,6 +12,7 @@ import {
   TbSitemap, TbTimelineEvent,
 } from "react-icons/tb";
 import { VscAzure } from "react-icons/vsc";
+import { LOCALES } from "../i18n";
 
 export interface TechIcon {
   icon: IconType;
@@ -72,4 +73,10 @@ const TECH_ICONS: Record<string, TechIcon> = {
   "event modeling": { icon: TbSitemap, color: ACCENT },
 };
 
-export const techIcon = (name: string): TechIcon | undefined => TECH_ICONS[name.toLowerCase()];
+/** Names of the technologies in the other languages -> their name here. */
+const ALIASES: Record<string, string> = Object.assign({}, ...Object.values(LOCALES).map((l) => l.technologies));
+
+export function techIcon(name: string): TechIcon | undefined {
+  const key = name.toLowerCase();
+  return TECH_ICONS[ALIASES[key] ?? key];
+}

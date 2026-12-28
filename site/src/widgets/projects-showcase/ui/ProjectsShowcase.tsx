@@ -2,6 +2,7 @@ import { Button, Card, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useState } from "react";
 import type { Project } from "@/entities/profile";
+import { useTexts } from "@/shared/i18n";
 import { Reveal, Section } from "@/shared/ui";
 import { searchProjects, searchTerms } from "../model/searchProjects";
 import { ArchitectureModal } from "./ArchitectureModal";
@@ -11,6 +12,7 @@ import classes from "./ProjectsShowcase.module.css";
 
 /** Searchable list + detail of the selected project. The section keeps its size with any number of projects or results. */
 export function ProjectsShowcase({ projects }: { projects: Project[] }) {
+  const texts = useTexts("projects");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(projects[0]?.id);
   const [architectureOpen, architecture] = useDisclosure(false);
@@ -21,7 +23,7 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
   const selected = results.find((p) => p.id === selectedId) ?? results[0];
 
   return (
-    <Section id="projects" title="Featured projects">
+    <Section id="projects" title={texts.title}>
       <Reveal>
         <div className={classes.layout} data-testid="projects-layout">
           <ProjectList
@@ -37,9 +39,9 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
               <ProjectDetail project={selected} terms={terms} onArchitecture={architecture.open} />
             ) : (
               <div className={classes.empty}>
-                <Text fw={700}>No projects match “{query}”</Text>
-                <Text c="var(--app-muted)" mb={14}>Try a technology, like Java or React.</Text>
-                <Button radius="md" onClick={() => setQuery("")}>Clear search</Button>
+                <Text fw={700}>{texts.noMatch(query)}</Text>
+                <Text c="var(--app-muted)" mb={14}>{texts.tryTech}</Text>
+                <Button radius="md" onClick={() => setQuery("")}>{texts.clear}</Button>
               </div>
             )}
           </Card>

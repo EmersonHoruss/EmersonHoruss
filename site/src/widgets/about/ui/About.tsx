@@ -1,20 +1,19 @@
 import { Text } from "@mantine/core";
 import type { Fact, Profile } from "@/entities/profile";
+import { useTexts } from "@/shared/i18n";
 import { hoursBetweenZones } from "@/shared/lib";
 import { Highlighted, Reveal, Section, TechList } from "@/shared/ui";
 import classes from "./About.module.css";
 
 /** Peru has no daylight saving and New York does, so the distance changes during the year. */
-function factDetail({ detail, timeZone }: Fact) {
-  if (!timeZone) return detail;
-  const hours = hoursBetweenZones(timeZone, "America/New_York");
-  const distance = hours === 0 ? "same time as New York" : `${hours} ${hours === 1 ? "hour" : "hours"} from New York`;
-  return `${detail}, ${distance}`;
-}
+const hoursFromNewYork = (timeZone: string) => hoursBetweenZones(timeZone, "America/New_York");
 
 export function About({ profile: { about, skills } }: { profile: Profile }) {
+  const texts = useTexts("about");
+  const detailOf = ({ detail, timeZone }: Fact) =>
+    timeZone ? `${detail}, ${texts.fromNewYork(hoursFromNewYork(timeZone))}` : detail;
   return (
-    <Section id="about" title="About me">
+    <Section id="about" title={texts.title}>
       <Reveal>
         <div className={classes.intro}>
           <p className={classes.statement}><Highlighted text={about.statement} highlight={about.highlight} /></p>
@@ -28,7 +27,7 @@ export function About({ profile: { about, skills } }: { profile: Profile }) {
           {about.facts.map((fact) => (
             <div key={fact.title} data-testid="fact">
               <dt>{fact.title}</dt>
-              <dd>{factDetail(fact)}</dd>
+              <dd>{detailOf(fact)}</dd>
             </div>
           ))}
         </dl>
