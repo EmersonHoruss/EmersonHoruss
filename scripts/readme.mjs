@@ -37,8 +37,11 @@ const cover = link(SITE_URL, `<picture>${[
   image("cover-wide-light", LABEL, ' width="100%"'),
 ].join("")}</picture>`);
 
-const buttons = Object.entries(BUTTONS).map(([id, { label }]) =>
-  link(TARGETS[id], `<picture>${source(DARK, `${id}-dark`)}${image(`${id}-light`, label)}</picture>`)).join("");
+// The portfolio and the CV go on the first row; the social icons go on their own row below.
+const BUTTON_ROWS = [["portfolio", "cv"], ["linkedin", "youtube", "email"]];
+const button = (id) =>
+  link(TARGETS[id], `<picture>${source(DARK, `${id}-dark`)}${image(`${id}-light`, BUTTONS[id].label)}</picture>`);
+const buttons = BUTTON_ROWS.map((row) => row.map(button).join("")).join("<br>");
 
 // Each sentence of a paragraph starts its own line.
 const paragraph = (text) => `<p align="center">${esc(text).replaceAll(". ", ".<br>")}</p>`;

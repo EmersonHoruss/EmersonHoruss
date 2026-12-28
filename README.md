@@ -5,7 +5,7 @@
 
 <p align="center"><a
   href="https://emersonhoruss.github.io/EmersonHoruss/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/portfolio-dark.svg"><img alt="My portfolio" src="./assets/readme/portfolio-light.svg"></picture></a><a
-  href="https://github.com/EmersonHoruss/EmersonHoruss/raw/main/assets/cv/CV_David_Perales_FullStack_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/cv-dark.svg"><img alt="Download CV" src="./assets/readme/cv-light.svg"></picture></a><a
+  href="https://github.com/EmersonHoruss/EmersonHoruss/raw/main/assets/cv/CV_David_Perales_FullStack_EN.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/cv-dark.svg"><img alt="Download CV" src="./assets/readme/cv-light.svg"></picture></a><br><a
   href="https://www.linkedin.com/in/david-emerson-perales-villanueva-7267231b5/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/linkedin-dark.svg"><img alt="LinkedIn" src="./assets/readme/linkedin-light.svg"></picture></a><a
   href="https://www.youtube.com/@emerson-Labs"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/youtube-dark.svg"><img alt="YouTube" src="./assets/readme/youtube-light.svg"></picture></a><a
   href="mailto:peralesvillanuevaemerson@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/readme/email-dark.svg"><img alt="Email" src="./assets/readme/email-light.svg"></picture></a></p>
