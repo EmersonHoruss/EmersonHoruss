@@ -7,10 +7,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./");
 });
 
-test("each reason writes its message, ready to open in the visitor's email", async ({ page }) => {
+test("each reason writes its message, ready to send by email or WhatsApp", async ({ page }) => {
   const contact = page.locator("#contact");
   const message = contact.getByRole("textbox", { name: "Message" });
-  const link = contact.getByRole("link", { name: "Open in my email" });
+  const link = contact.getByRole("link", { name: "Send email" });
   const email = async () => {
     const url = new URL((await link.getAttribute("href"))!);
     return { to: url.pathname, subject: url.searchParams.get("subject"), body: url.searchParams.get("body")!.replace(/\r\n/g, "\n") };
@@ -20,6 +20,9 @@ test("each reason writes its message, ready to open in the visitor's email", asy
     await contact.getByRole("button", { name: reason }).click();
     await expect(message).toHaveValue(text);
     expect(await email()).toEqual({ to: "peralesvillanuevaemerson@gmail.com", subject, body: await message.inputValue() });
+    const chat = new URL((await contact.getByRole("link", { name: "Send WhatsApp" }).getAttribute("href"))!);
+    expect(chat.origin + chat.pathname).toBe("https://wa.me/51913564453");
+    expect(chat.searchParams.get("text")).toBe(await message.inputValue());
     expect(await message.evaluate((e) => e.scrollHeight <= e.clientHeight), "message is cut").toBe(true);
     heights.add(await page.getByTestId("message-card").evaluate((e) => (e as HTMLElement).offsetHeight));
   }
@@ -31,7 +34,7 @@ test("what the visitor writes is kept, sent and copied", async ({ page, context 
   const contact = page.locator("#contact");
   const message = contact.getByRole("textbox");
   await message.fill("Hello & welcome: 100%?");
-  await expect(contact.getByRole("link", { name: "Open in my email" })).toHaveAttribute("href", /body=Hello%20%26%20welcome%3A%20100%25%3F$/);
+  await expect(contact.getByRole("link", { name: "Send email" })).toHaveAttribute("href", /body=Hello%20%26%20welcome%3A%20100%25%3F$/);
   await contact.getByRole("button", { name: "Copy message" }).click();
   await expect(contact.getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Hello & welcome: 100%?");

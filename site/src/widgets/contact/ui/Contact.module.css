@@ -83,21 +83,13 @@
   @media (max-width: $mantine-breakpoint-sm) {
     padding: 14px 16px;
 
-    & > * {
-      flex: 1 1 100%;
+    /* Email in its own line; WhatsApp shares the next one with the copy button. */
+    & > a {
+      flex: 1;
     }
-  }
-}
 
-.copy {
-  display: grid;
-
-  & > * {
-    grid-area: 1 / 1;
-  }
-
-  &:not([data-copied]) > :last-child,
-  &[data-copied] > :first-child {
-    visibility: hidden;
+    & > a:first-child {
+      flex-basis: 100%;
+    }
   }
 }

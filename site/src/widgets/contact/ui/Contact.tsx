@@ -7,7 +7,7 @@ import classes from "./Contact.module.css";
 import { MessageCard } from "./MessageCard";
 import { ReasonPicker } from "./ReasonPicker";
 
-/** The visitor says why they write and gets a message ready to send from their own email: no server needed. */
+/** The visitor says why they write and gets a message ready to send from their own email or WhatsApp: no server needed. */
 export function Contact({ links }: { links: Links }) {
   const texts = useTexts("contact");
   const { reason, setReason, subject, body, setBody } = useDraft();
@@ -20,7 +20,7 @@ export function Contact({ links }: { links: Links }) {
             <Text fz={15} c="var(--app-muted)" mt={24} mb={8}>{texts.elsewhere}</Text>
             <SocialLinks links={links} />
           </div>
-          <MessageCard email={{ to: links.email, subject, body }} onBody={setBody} />
+          <MessageCard message={{ subject, body }} links={links} onBody={setBody} />
         </div>
       </Reveal>
     </Section>

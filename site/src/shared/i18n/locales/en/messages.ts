@@ -101,7 +101,7 @@ export const messages = {
     question: "What brings you here?",
     elsewhere: "Or find me here",
     to: "To", subject: "Subject", message: "Message",
-    open: "Open in my email", copy: "Copy message", copied: "Copied",
+    sendEmail: "Send email", sendWhatsapp: "Send WhatsApp", copy: "Copy message", copied: "Copied",
     reasons: {
       job: {
         label: "A full-time role",
