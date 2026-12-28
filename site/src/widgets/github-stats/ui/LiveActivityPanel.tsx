@@ -3,7 +3,6 @@ import { LiveBadge, useGithubActivity } from "@/entities/github-activity";
 import { StatTiles } from "@/entities/contribution";
 import { GITHUB_USER } from "@/shared/config";
 import { relativeTime } from "@/shared/lib";
-import { TagList } from "@/shared/ui";
 
 /** Real-time public numbers straight from the GitHub API, refreshed every few minutes. */
 export function LiveActivityPanel() {
@@ -44,21 +43,15 @@ export function LiveActivityPanel() {
               { label: "Forks", value: state.data.forks },
             ]}
           />
-          <Group justify="space-between" mt={14} gap={12}>
-            {state.data.lastPush && (
-              <Text fz={14} c="var(--app-muted)">
-                Last push:{" "}
-                <Anchor href={state.data.lastPush.url} target="_blank" rel="noopener noreferrer" fw={600}>
-                  {state.data.lastPush.repo}
-                </Anchor>{" "}
-                · {relativeTime(state.data.lastPush.at)}
-              </Text>
-            )}
-            {state.data.languages.length > 0 && (
-              <TagList size="sm" variant="outline" label="Public repos by language"
-                items={state.data.languages.slice(0, 5).map((l) => `${l.name} · ${l.repos}`)} />
-            )}
-          </Group>
+          {state.data.lastPush && (
+            <Text fz={14} mt={14} c="var(--app-muted)">
+              Last push:{" "}
+              <Anchor href={state.data.lastPush.url} target="_blank" rel="noopener noreferrer" fw={600}>
+                {state.data.lastPush.repo}
+              </Anchor>{" "}
+              · {relativeTime(state.data.lastPush.at)}
+            </Text>
+          )}
         </>
       )}
     </Card>

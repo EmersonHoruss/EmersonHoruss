@@ -18,7 +18,6 @@ interface RepoDto {
   fork: boolean;
   stargazers_count: number;
   forks_count: number;
-  language: string | null;
   pushed_at: string;
 }
 
@@ -43,8 +42,6 @@ export class RestGithubActivitySource implements GithubActivitySource {
 export function toActivity(u: UserDto, repos: RepoDto[]): GithubActivity {
   const own = repos.filter((r) => !r.fork);
   const latest = [...own].sort((a, b) => b.pushed_at.localeCompare(a.pushed_at))[0];
-  const languageCount = new Map<string, number>();
-  for (const r of own) if (r.language) languageCount.set(r.language, (languageCount.get(r.language) ?? 0) + 1);
 
   return {
     publicRepos: u.public_repos,
@@ -53,7 +50,6 @@ export function toActivity(u: UserDto, repos: RepoDto[]): GithubActivity {
     stars: own.reduce((s, r) => s + r.stargazers_count, 0),
     forks: own.reduce((s, r) => s + r.forks_count, 0),
     lastPush: latest ? { repo: latest.name, url: latest.html_url, at: latest.pushed_at } : null,
-    languages: [...languageCount].map(([name, n]) => ({ name, repos: n })).sort((a, b) => b.repos - a.repos),
     fetchedAt: new Date().toISOString(),
   };
 }
